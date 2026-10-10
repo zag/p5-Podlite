@@ -3,9 +3,10 @@ package Podlite;
 our $VERSION = '1.00';
 use warnings;
 use strict;
-use re 'eval';
 
-use Filter::Simple;
+use Filter::Util::Call ();
+
+our $WORK = 0;
 
 my $IDENT            = qr{ (?> [^\W\d] \w* )              }xms;
 my $QUAL_IDENT       = qr{ $IDENT (?: :: $IDENT)*         }xms;
@@ -13,7 +14,6 @@ my $TO_EOL           = qr{ (?> [^\n]* ) (?:\Z|\n)         }xms;
 my $HWS              = qr{ (?> [^\S\n]+ )                 }xms;
 my $OHWS             = qr{ (?> [^\S\n]* )                 }xms;
 my $BLANK_LINE       = qr{ ^ $OHWS $ | (?= ^ = | \s* \z)  }xms;
-my $DIRECTIVE        = qr{ config }xms;
 my $OPT_EXTRA_CONFIG = qr{ (?> (?: ^ = $HWS $TO_EOL)* )   }xms;
 
 
@@ -39,80 +39,288 @@ my $DATA_PAT = qr{
 }xms;
 
 
-# Recursive matcher for all other Podlite sections...
+# Podlite identifiers: a letter or underscore, then letters, digits and
+# underscores; a hyphen or apostrophe only before a letter...
 
-use vars '$type';
-my $PODLITE_PAT; $PODLITE_PAT = qr{
-    ^ =
-    (?:
-        begin $HWS ($IDENT) (?{ local $type = $^N}) $TO_EOL
-        $OPT_EXTRA_CONFIG
-            (?: ^ (??{$PODLITE_PAT}) | . )*?
-        ^ =end $HWS (??{$type}) $TO_EOL
-    |
-        for $HWS $TO_EOL
-        $OPT_EXTRA_CONFIG
-            .*?
-        $BLANK_LINE
-    |
-        $DIRECTIVE $HWS $TO_EOL
-        $OPT_EXTRA_CONFIG
-    |
-        (?! end) $IDENT $TO_EOL
-            .*?
-        $BLANK_LINE
-    )
-}xms;
+my $NAME = qr{ [^\W\d] \w* (?: ['-] [^\W\d] \w* )* }xms;
 
-FILTER {
-    my @DATA;
+# Lines where the Perl parser takes over again...
 
-    # Extract DATA sections, deleting them but preserving line numbering...
-    s{ ($DATA_PAT) }{
-        my ($data_block, $contents) = ($1,$+);
+my $MARKER = qr{ \A [ \t]* (?: __(?:DATA|END)__ | no [ \t]+ Podlite [ \t]* ; ) [ \t]* (?: \# .* )? \r? \n? \z }xms;
 
-        # Special newline handling required under Windows...
-        if ($^O =~ /MSWin/) {
-            $contents =~ s{ \r\n }{\n}gxms;
+# Blocks whose body is content rather than markup...
+
+my %VERBATIM = map { $_ => 1 }
+    qw( code comment input output formula markdown data data-table picture toc );
+
+# Words that may start an indented directive...
+
+my @SEMANTIC = qw(
+    NAME AUTHOR VERSION SYNOPSIS DESCRIPTION USAGE INTERFACE METHOD SUBROUTINE
+    OPTION DIAGNOSTIC ERROR WARNING DEPENDENCY BUG SEE-ALSO ACKNOWLEDGEMENT
+    COPYRIGHT DISCLAIMER LICENCE LICENSE TITLE SECTION CHAPTER APPENDIX TOC
+    INDEX FOREWORD SUMMARY
+);
+my %INDENTED = map { $_ => 1 } (
+    qw( begin config set end for alias include boundary
+        pod para code input output comment defn nested table row cell
+        data data-table toc picture formula markdown item ),
+    @SEMANTIC,
+    map { _plurals($_) } @SEMANTIC,
+);
+
+sub _plurals {
+    my ($word) = @_;
+    my @forms = ( $word . 'S' );
+    push @forms, substr( $word, 0, -1 ) . 'IES' if $word =~ /Y\z/;
+    push @forms, $word . 'ES' if $word =~ /(?:X|S|SH|CH)\z/;
+    push @forms, 'SYNOPSES'   if $word eq 'SYNOPSIS';
+    push @forms, 'INDICES'    if $word eq 'INDEX';
+    push @forms, 'APPENDICES' if $word eq 'APPENDIX';
+    return @forms;
+}
+
+sub _may_indent {
+    my ($word) = @_;
+    return $INDENTED{$word} || $word =~ /\A(?:head|item)\d+\z/;
+}
+
+sub _columns {
+    my ($space) = @_;
+    my $col = 0;
+    for my $ch ( split //, $space ) {
+        $col += $ch eq "\t" ? 8 - $col % 8 : 1;
+    }
+    return $col;
+}
+
+# Characters of a line for recognition; the bytes themselves are kept...
+
+sub _chars {
+    my ($line) = @_;
+    my $text = $line;
+    $text =~ s/\r?\n\z//;
+    return $text if utf8::is_utf8($text);
+    my $decoded = $text;
+    unless ( utf8::decode($decoded) ) {
+        $decoded = $text;
+    }
+    utf8::upgrade($decoded);
+    return $decoded;
+}
+
+sub _new_scanner {
+    my ( $file, $line ) = @_;
+    return { file => $file, line => $line, stack => [], para => undef };
+}
+
+sub _fail {
+    my ( $scan, $message ) = @_;
+    die "Podlite: $message\n";
+}
+
+# A directive line: its column, its word and the rest after the word...
+
+sub _directive {
+    my ( $chars, $margin ) = @_;
+    $chars =~ /\A([ \t]*)=($NAME)(?=\h|\z)(.*)\z/s or return;
+    my ( $space, $word, $rest ) = ( $1, $2, $3 );
+    my $col = _columns($space);
+    return if $col > $margin && !_may_indent($word);
+    return { col => $col, word => $word, rest => $rest };
+}
+
+sub _typename {
+    my ( $scan, $dir, $lineno ) = @_;
+    my $config = $dir->{word} eq 'config' ? '(?:<>)?' : '';
+    if ( $dir->{rest} =~ /\A\h+($NAME)$config(?=\h|\z)/ ) {
+        $WORK += length $1;
+        return $1;
+    }
+    _fail( $scan, "malformed =$dir->{word} directive at $scan->{file} line $lineno" );
+}
+
+# Feeds one physical line; returns what Perl should see for it...
+
+sub _feed {
+    my ( $scan, $line ) = @_;
+    my $lineno = $scan->{line}++;
+    my $chars  = _chars($line);
+    $WORK += length $chars;
+    my $eol   = $line =~ /\n\z/ ? "\n" : '';
+    my $stack = $scan->{stack};
+    my $top   = @$stack ? $stack->[-1] : undef;
+    my $blank = $chars =~ /\A\h*\z/;
+
+    if ( $top && $top->{verbatim} ) {
+        my $dir = _directive( $chars, 1e9 );
+        if ( $dir && ( $dir->{word} eq 'begin' || $dir->{word} eq 'end' ) && $dir->{rest} =~ /\A\h+($NAME)(?=\h|\z)/ ) {
+            my $name = $1;
+            $WORK += length $name;
+            if ( $dir->{word} eq 'end' && $name eq $top->{name} && $dir->{col} == $top->{margin} ) {
+                if ( $top->{depth} ) { $top->{depth}-- }
+                else                 { pop @$stack }
+            }
+            elsif ( $top->{name} eq 'comment' && $dir->{word} eq 'begin' && $name eq 'comment' ) {
+                $top->{depth}++;
+            }
+        }
+        return $eol;
+    }
+
+    my $margin = $top ? $top->{margin} : 0;
+
+    if ( my $para = $scan->{para} ) {
+        if ($blank) {
+            $scan->{para} = undef;
+            return $eol;
+        }
+        if ( $para->{kind} eq 'code' ) {
+            return $eol;
+        }
+        if ( $para->{kind} eq 'config' && $chars =~ /\A([ \t]*)=(?:\h|\z)/ && _columns($1) == $para->{col} ) {
+            return $eol;
+        }
+        my $dir = _directive( $chars, $margin );
+        if ( !$dir ) {
+            if ( $para->{kind} eq 'config' ) {
+                $scan->{para} = undef;
+                return $top ? $eol : $line;
+            }
+            return $eol;
+        }
+        $scan->{para} = undef;
+    }
+
+    return $top ? $eol : $line if $blank;
+
+    my $dir = _directive( $chars, $margin );
+    if ( !$dir ) {
+        return $line unless $top;
+        my ($space) = $chars =~ /\A([ \t]*)/;
+        $scan->{para} = { kind => _columns($space) > $margin ? 'code' : 'text' };
+        return $eol;
+    }
+
+    my $word = $dir->{word};
+    if ( $word eq 'begin' ) {
+        my $name = _typename( $scan, $dir, $lineno );
+        push @$stack, {
+            name     => $name,
+            margin   => $dir->{col},
+            line     => $lineno,
+            verbatim => $VERBATIM{$name},
+            depth    => 0,
+        };
+    }
+    elsif ( $word eq 'end' ) {
+        my $name = _typename( $scan, $dir, $lineno );
+        if ( $top && $top->{name} eq $name ) {
+            pop @$stack;
+        }
+        elsif ($top) {
+            _fail( $scan, "=end $name at $scan->{file} line $lineno does not close =begin $top->{name} at line $top->{line}" );
+        }
+        else {
+            _fail( $scan, "=end $name without =begin at $scan->{file} line $lineno" );
+        }
+    }
+    elsif ( $word eq 'for' ) {
+        _typename( $scan, $dir, $lineno );
+        $scan->{para} = { kind => 'block' };
+    }
+    elsif ( $word eq 'config' ) {
+        _typename( $scan, $dir, $lineno );
+        $scan->{para} = { kind => 'config', col => $dir->{col} };
+    }
+    else {
+        $scan->{para} = { kind => 'block' };
+    }
+    return $eol;
+}
+
+sub _finish {
+    my ($scan) = @_;
+    my @open = reverse @{ $scan->{stack} } or return;
+    _fail( $scan, join "\nPodlite: ",
+        map { "unclosed =begin $_->{name} at $scan->{file} line $_->{line}" } @open );
+}
+
+sub _outside_blocks {
+    my ($scan) = @_;
+    return !@{ $scan->{stack} };
+}
+
+sub import {
+    my ( undef, $file, $line ) = caller;
+    my $scan = _new_scanner( $file, $line + 1 );
+    my $done;
+
+    Filter::Util::Call::filter_add( sub {
+        return 0 if $done;
+        $done = 1;
+
+        my ( $source, $perl, $marker ) = ( '', '' );
+        while (1) {
+            $_ = '';
+            my $status = Filter::Util::Call::filter_read();
+            return $status if $status < 0;
+            last if $status == 0;
+            if ( _outside_blocks($scan) && $_ =~ $MARKER ) {
+                $marker = $_;
+                last;
+            }
+            $source .= $_;
+            $perl   .= _feed( $scan, $_ );
+        }
+        _finish($scan);
+
+        my @DATA;
+
+        # Extract DATA sections...
+        while ( $source =~ m{ ($DATA_PAT) }gxms ) {
+            my $contents = $+;
+
+            # Special newline handling required under Windows...
+            if ( $^O =~ /MSWin/ ) {
+                $contents =~ s{ \r\n }{\n}gxms;
+            }
+            push @DATA, $contents;
         }
 
-        # Save the data...
-        push @DATA, $contents;
+        # Collect all declared package names...
+        my %packages = ( main => 1 );
+        while ( $source =~ m{ \s* package \s+ ($QUAL_IDENT) }gxms ) {
+            $packages{$1} = 1;
+        }
 
-        # Delete it from the source code, but leave the newlines...
-        $data_block =~ tr[\n\0-\377][\n]d;
+        # Consolidate data and open a filehandle to it...
+        local *DATA_glob;
+        my $DATA_as_str = join q{}, @DATA;
+        *DATA_glob = \$DATA_as_str;
+        *DATA_glob = \@DATA;
+        open *DATA_glob, '<', \$DATA_as_str
+            or require Carp
+            and croak( "Can't set up *DATA handle ($!)" );
 
-        $data_block;
-    }gxmse;
+        # Alias each package's *DATA, @DATA, and $DATA...
+        for my $package ( keys %packages ) {
+            no strict 'refs';
+            *{ $package . '::DATA' } = *DATA_glob;
+        }
 
-    # Collect all declared package names...
-    my %packages = (main=>1);
-    s{ (\s* package \s+ ($QUAL_IDENT)) }{
-        my ($package_decl, $package_name) = ($1,$2);
-        $packages{$package_name} = 1;
-        $package_decl;
-    }gxmse;
-
-    # Delete all other Podlite sections, preserving newlines...
-    { no warnings;
-      s{ ($PODLITE_PAT) }{ my $text = $1; $text =~ tr[\n\0-\377][\n]d; $text; }gxmse;
-    }
-
-    # Consolidate data and open a filehandle to it...
-    local *DATA_glob;
-    my $DATA_as_str = join q{}, @DATA;
-    *DATA_glob = \$DATA_as_str;
-    *DATA_glob = \@DATA;
-    open *DATA_glob, '<', \$DATA_as_str
-        or require Carp
-        and croak( "Can't set up *DATA handle ($!)" );
-
-    # Alias each package's *DATA, @DATA, and $DATA...
-    for my $package (keys %packages) {
-        no strict 'refs'; 
-        *{$package.'::DATA'} = *DATA_glob;
-    }
+        if ( defined $marker ) {
+            Filter::Util::Call::filter_del();
+            $perl .= $marker;
+        }
+        $_ = $perl;
+        return length $perl ? 1 : 0;
+    } );
 }
+
+sub unimport { }
+
+1;
 
 __END__
 
