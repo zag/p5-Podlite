@@ -48,6 +48,10 @@ my $NAME = qr{ [^\W\d] \w* (?: ['-] [^\W\d] \w* )* }xms;
 
 my $MARKER = qr{ \A [ \t]* (?: __(?:DATA|END)__ | no [ \t]+ Podlite [ \t]* ; ) [ \t]* (?: \# .* )? \r? \n? \z }xms;
 
+# Directives that end with their own line and its continuations...
+
+my %DIRECTIVE = map { $_ => 1 } qw( config set alias include boundary );
+
 # Blocks whose body is content rather than markup...
 
 my %VERBATIM = map { $_ => 1 }
@@ -229,8 +233,8 @@ sub _feed {
         _typename( $scan, $dir, $lineno );
         $scan->{para} = { kind => 'block' };
     }
-    elsif ( $word eq 'config' ) {
-        _typename( $scan, $dir, $lineno );
+    elsif ( $DIRECTIVE{$word} ) {
+        _typename( $scan, $dir, $lineno ) if $word eq 'config';
         $scan->{para} = { kind => 'config', col => $dir->{col} };
     }
     else {
