@@ -21,6 +21,10 @@ my $NAME = qr{ [^\W\d] \w* (?: ['-] [^\W\d] \w* )* }xms;
 
 my $MARKER = qr{ \A [ \t]* (?: __(?:DATA|END)__ | no [ \t]+ Podlite [ \t]* ; ) [ \t]* (?: \# .* )? \r? \n? \z }xms;
 
+# A repeated import inside an area already being filtered...
+
+my $USE_AGAIN = qr{ \A [ \t]* use [ \t]+ Podlite [ \t]* ; [ \t]* (?: \# .* )? \r? \n? \z }xms;
+
 # Directives that end with their own line and its continuations...
 
 my %DIRECTIVE = map { $_ => 1 } qw( config set alias include boundary );
@@ -209,6 +213,7 @@ sub _feed {
 
     my $dir = _directive( $chars, $margin );
     if ( !$dir ) {
+        return ';' . $eol if !$top && $line =~ $USE_AGAIN;
         return $line unless $top;
         my ($space) = $chars =~ /\A([ \t]*)/;
         $scan->{para} = { kind => _columns($space) > $margin ? 'code' : 'text' };
@@ -272,7 +277,15 @@ sub _outside_blocks {
 }
 
 sub import {
-    my ( undef, $file, $line ) = caller;
+    my ( $caller, $file, $line ) = caller;
+
+    # Only the program itself shares its data with main; a module that
+    # uses Podlite keeps its data to its own packages...
+    my $top_level = 1;
+    for ( my $i = 0; my @frame = caller($i); $i++ ) {
+        if ( $frame[7] ) { $top_level = 0; last }
+    }
+
     my $scan = _new_scanner( $file, $line + 1 );
     my $done;
 
@@ -302,9 +315,12 @@ sub import {
             s{ \r\n }{\n}gxms for @DATA;
         }
 
-        # Collect all declared package names...
-        my %packages = ( main => 1 );
-        while ( $source =~ m{ \s* package \s+ ($QUAL_IDENT) }gxms ) {
+        # Collect the importing package and the packages declared in the
+        # Perl code of this area...
+        my %packages;
+        $packages{$caller} = 1 if $top_level || $caller ne 'main';
+        $packages{main}    = 1 if $top_level;
+        while ( $perl =~ m{ \s* package \s+ ($QUAL_IDENT) }gxms ) {
             $packages{$1} = 1;
         }
 
