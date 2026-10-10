@@ -94,6 +94,14 @@ prints( 'underscore starts a block name', "after\n",
 prints( 'a configuration continuation at another column stays Perl', "x=7\n",
     'use Podlite;', 'my $x', '    =config head1 :numbered', '  = 7;', 'print "x=$x\n";' );
 
+prints( 'an indented code run ends at a line without the indent', "after\n",
+    'use Podlite;', '=begin para', '    We are all of us in the gutter,', '    but some are looking at the stars!',
+    '=end para', 'print "after\n";' );
+
+prints( 'a table with indented rows closes', "after\n",
+    'use Podlite;', '=begin table', '    Constants           1', '    Variables           10', '=end table',
+    'print "after\n";' );
+
 # Broken markup is a compile-time error
 
 sub fails {

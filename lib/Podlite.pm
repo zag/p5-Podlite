@@ -188,7 +188,11 @@ sub _feed {
             return $eol;
         }
         if ( $para->{kind} eq 'code' ) {
-            return $eol;
+            my ($space) = $chars =~ /\A([ \t]*)/;
+            return $eol if _columns($space) > $margin;
+            $scan->{para} = undef;
+            $scan->{line}--;
+            return _feed( $scan, $line );
         }
         if (   ( $para->{kind} eq 'config' || $para->{opening} )
             && $chars =~ /\A([ \t]*)=(?:\h|\z)/
