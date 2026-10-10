@@ -5,39 +5,12 @@ use warnings;
 use strict;
 
 use Filter::Util::Call ();
+use Carp ();
 
 our $WORK = 0;
 
 my $IDENT            = qr{ (?> [^\W\d] \w* )              }xms;
 my $QUAL_IDENT       = qr{ $IDENT (?: :: $IDENT)*         }xms;
-my $TO_EOL           = qr{ (?> [^\n]* ) (?:\Z|\n)         }xms;
-my $HWS              = qr{ (?> [^\S\n]+ )                 }xms;
-my $OHWS             = qr{ (?> [^\S\n]* )                 }xms;
-my $BLANK_LINE       = qr{ ^ $OHWS $ | (?= ^ = | \s* \z)  }xms;
-my $OPT_EXTRA_CONFIG = qr{ (?> (?: ^ = $HWS $TO_EOL)* )   }xms;
-
-
-# Recursive matcher for =DATA sections...
-
-my $DATA_PAT = qr{
-    ^ = 
-    (?:
-        begin $HWS data $TO_EOL
-        $OPT_EXTRA_CONFIG
-            (.*?)
-        ^ =end $HWS data
-    |
-        for $HWS data $TO_EOL
-        $OPT_EXTRA_CONFIG
-            (.*?)
-        $BLANK_LINE
-    |
-        data \s
-            (.*?)
-        $BLANK_LINE
-    )
-}xms;
-
 
 # Podlite identifiers: a letter or underscore, then letters, digits and
 # underscores; a hyphen or apostrophe only before a letter...
@@ -55,7 +28,7 @@ my %DIRECTIVE = map { $_ => 1 } qw( config set alias include boundary );
 # Blocks whose body is content rather than markup...
 
 my %VERBATIM = map { $_ => 1 }
-    qw( code comment input output formula markdown data data-table picture toc );
+    qw( code input output formula markdown data data-table picture toc );
 
 # Words that may start an indented directive...
 
@@ -115,7 +88,7 @@ sub _chars {
 
 sub _new_scanner {
     my ( $file, $line ) = @_;
-    return { file => $file, line => $line, stack => [], para => undef };
+    return { file => $file, line => $line, stack => [], para => undef, data => [] };
 }
 
 sub _fail {
@@ -144,6 +117,35 @@ sub _typename {
     _fail( $scan, "malformed =$dir->{word} directive at $scan->{file} line $lineno" );
 }
 
+# A data line without the virtual margin of its block; a tab that crosses
+# the margin leaves spaces for the columns beyond it...
+
+sub _unindent {
+    my ( $line, $margin ) = @_;
+    return $line unless $margin;
+    my ( $col, $pos ) = ( 0, 0 );
+    while ( $col < $margin && $pos < length $line ) {
+        my $ch = substr $line, $pos, 1;
+        last unless $ch eq ' ' || $ch eq "\t";
+        $col += $ch eq "\t" ? 8 - $col % 8 : 1;
+        $pos++;
+    }
+    return ( ' ' x ( $col > $margin ? $col - $margin : 0 ) ) . substr( $line, $pos );
+}
+
+sub _keep_data {
+    my ( $scan, $body ) = @_;
+    $WORK += length $body;
+    push @{ $scan->{data} }, $body;
+}
+
+sub _end_para {
+    my ($scan) = @_;
+    my $para = $scan->{para} or return;
+    _keep_data( $scan, $para->{body} ) if $para->{kind} eq 'data';
+    $scan->{para} = undef;
+}
+
 # Feeds one physical line; returns what Perl should see for it...
 
 sub _feed {
@@ -158,16 +160,18 @@ sub _feed {
 
     if ( $top && $top->{verbatim} ) {
         my $dir = _directive( $chars, 1e9 );
-        if ( $dir && ( $dir->{word} eq 'begin' || $dir->{word} eq 'end' ) && $dir->{rest} =~ /\A\h+($NAME)(?=\h|\z)/ ) {
-            my $name = $1;
-            $WORK += length $name;
-            if ( $dir->{word} eq 'end' && $name eq $top->{name} && $dir->{col} == $top->{margin} ) {
-                if ( $top->{depth} ) { $top->{depth}-- }
-                else                 { pop @$stack }
-            }
-            elsif ( $top->{name} eq 'comment' && $dir->{word} eq 'begin' && $name eq 'comment' ) {
-                $top->{depth}++;
-            }
+        if (   $dir
+            && $dir->{word} eq 'end'
+            && $dir->{col} == $top->{margin}
+            && $dir->{rest} =~ /\A\h+($NAME)(?=\h|\z)/
+            && $1 eq $top->{name} )
+        {
+            $WORK += length $1;
+            pop @$stack;
+            _keep_data( $scan, $top->{body} ) if $top->{name} eq 'data';
+        }
+        elsif ( $top->{name} eq 'data' ) {
+            $top->{body} .= _unindent( $line, $top->{margin} );
         }
         return $eol;
     }
@@ -176,24 +180,29 @@ sub _feed {
 
     if ( my $para = $scan->{para} ) {
         if ($blank) {
-            $scan->{para} = undef;
+            _end_para($scan);
             return $eol;
         }
         if ( $para->{kind} eq 'code' ) {
             return $eol;
         }
-        if ( $para->{kind} eq 'config' && $chars =~ /\A([ \t]*)=(?:\h|\z)/ && _columns($1) == $para->{col} ) {
+        if (   ( $para->{kind} eq 'config' || $para->{opening} )
+            && $chars =~ /\A([ \t]*)=(?:\h|\z)/
+            && _columns($1) == $para->{col} )
+        {
             return $eol;
         }
+        $para->{opening} = 0;
         my $dir = _directive( $chars, $margin );
         if ( !$dir ) {
             if ( $para->{kind} eq 'config' ) {
                 $scan->{para} = undef;
                 return $top ? $eol : $line;
             }
+            $para->{body} .= _unindent( $line, $para->{col} ) if $para->{kind} eq 'data';
             return $eol;
         }
-        $scan->{para} = undef;
+        _end_para($scan);
     }
 
     return $top ? $eol : $line if $blank;
@@ -214,7 +223,7 @@ sub _feed {
             margin   => $dir->{col},
             line     => $lineno,
             verbatim => $VERBATIM{$name},
-            depth    => 0,
+            body     => '',
         };
     }
     elsif ( $word eq 'end' ) {
@@ -230,12 +239,18 @@ sub _feed {
         }
     }
     elsif ( $word eq 'for' ) {
-        _typename( $scan, $dir, $lineno );
-        $scan->{para} = { kind => 'block' };
+        my $name = _typename( $scan, $dir, $lineno );
+        $scan->{para} = $name eq 'data'
+            ? { kind => 'data', col => $dir->{col}, body => '', opening => 1 }
+            : { kind => 'block' };
     }
     elsif ( $DIRECTIVE{$word} ) {
         _typename( $scan, $dir, $lineno ) if $word eq 'config';
         $scan->{para} = { kind => 'config', col => $dir->{col} };
+    }
+    elsif ( $word eq 'data' ) {
+        my ($first) = $line =~ /\A[ \t]*=data[ \t](.*)\z/s;
+        $scan->{para} = { kind => 'data', col => $dir->{col}, body => defined $first ? $first : '' };
     }
     else {
         $scan->{para} = { kind => 'block' };
@@ -245,6 +260,7 @@ sub _feed {
 
 sub _finish {
     my ($scan) = @_;
+    _end_para($scan);
     my @open = reverse @{ $scan->{stack} } or return;
     _fail( $scan, join "\nPodlite: ",
         map { "unclosed =begin $_->{name} at $scan->{file} line $_->{line}" } @open );
@@ -279,17 +295,11 @@ sub import {
         }
         _finish($scan);
 
-        my @DATA;
+        my @DATA = @{ $scan->{data} };
 
-        # Extract DATA sections...
-        while ( $source =~ m{ ($DATA_PAT) }gxms ) {
-            my $contents = $+;
-
-            # Special newline handling required under Windows...
-            if ( $^O =~ /MSWin/ ) {
-                $contents =~ s{ \r\n }{\n}gxms;
-            }
-            push @DATA, $contents;
+        # Special newline handling required under Windows...
+        if ( $^O =~ /MSWin/ ) {
+            s{ \r\n }{\n}gxms for @DATA;
         }
 
         # Collect all declared package names...
@@ -298,14 +308,22 @@ sub import {
             $packages{$1} = 1;
         }
 
-        # Consolidate data and open a filehandle to it...
+        # Consolidate data and open a filehandle to it; a handle reads
+        # bytes, so wide characters are read through an encoding layer...
         local *DATA_glob;
         my $DATA_as_str = join q{}, @DATA;
+        $WORK += length $DATA_as_str;
         *DATA_glob = \$DATA_as_str;
         *DATA_glob = \@DATA;
-        open *DATA_glob, '<', \$DATA_as_str
-            or require Carp
-            and croak( "Can't set up *DATA handle ($!)" );
+        my ( $backing, $layer ) = ( \$DATA_as_str, '<' );
+        if ( $DATA_as_str =~ /[^\x00-\xFF]/ ) {
+            my $bytes = $DATA_as_str;
+            utf8::encode($bytes);
+            $WORK += length $DATA_as_str;
+            ( $backing, $layer ) = ( \$bytes, '<:encoding(UTF-8)' );
+        }
+        open *DATA_glob, $layer, $backing
+            or Carp::croak("Can't set up *DATA handle ($!)");
 
         # Alias each package's *DATA, @DATA, and $DATA...
         for my $package ( keys %packages ) {
