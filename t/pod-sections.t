@@ -39,4 +39,6 @@ covers( 'General syntactic structure', 'first non-blank character', 'indented di
 covers( 'Standard configuration options', 'available
 on demand', 'lower-level content', ':masked', 'GE<lt>E<gt>' );
 
+covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block' );
+
 done_testing();

@@ -786,7 +786,7 @@ Podlite supports many block types including:
 
 =item Definition lists (C<=defn>) - Term and definition pairs
 
-=item Tables (C<=table>, C<=row>, C<=cell>) - Simple and advanced formats
+=item Tables (C<=table>, C<=row>, C<=cell>) - Simple and advanced formats, with defined recovery from malformed rows
 
 =item Nesting blocks (C<=nested>) - For blockquotes and indented content
 
@@ -794,7 +794,7 @@ Podlite supports many block types including:
 
 =item Data blocks (C<=data>) - Binary or text data sections
 
-=item Include blocks (C<=include>) - Content reuse from other files
+=item Data tables (C<=data-table>) - CSV and TSV data rendered as a table, from the block body, a file (C<:src>) or a C<=data> block; C<:columns> and C<:rename> select and name the columns
 
 =item Table of contents (C<=toc>) - Auto-generated TOC
 
@@ -809,6 +809,9 @@ Podlite supports many block types including:
 =item Semantic blocks (C<=SYNOPSIS>, C<=AUTHOR>, etc.) - Uppercase names
 
 =back
+
+C<=include> is no longer a block: since 2.0 it is a directive (see
+L</Directives>).
 
 =head2 Markup codes
 
