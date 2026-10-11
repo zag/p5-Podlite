@@ -283,8 +283,10 @@ sub import {
     my $depth = _depth();
 
     # A repeated import inside an area being compiled changes nothing...
-    return if $ACTIVE[$depth] && $ACTIVE[$depth]{active};
-    my $area = $ACTIVE[$depth] = { active => 1 };
+    my $prev = $ACTIVE[$depth];
+    return if $prev && $prev->{active}
+        && ( !$prev->{marker} || $prev->{file} eq $file && $line > $prev->{line} );
+    my $area = $ACTIVE[$depth] = { active => 1, file => $file, line => $line };
 
     my $scan = _new_scanner( $file, $line + 1 );
     my $done;
@@ -349,10 +351,10 @@ sub import {
             *{ $package . '::DATA' } = *DATA_glob;
         }
 
-        # Perl reads no more source after __DATA__ or __END__, so the area ends here...
+        # After __DATA__ or __END__ an import elsewhere than further down this file starts a new area...
         if ( defined $marker ) {
             Filter::Util::Call::filter_del();
-            $area->{active} = 0 if $marker !~ /\bno\b/;
+            $area->{marker} = 1 if $marker !~ /\bno\b/;
             $WORK += length $marker;
             $perl .= $marker;
         }
