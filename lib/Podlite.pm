@@ -268,7 +268,10 @@ sub _outside_blocks {
     return !@{ $scan->{stack} };
 }
 
-my @ACTIVE;
+my ( @ACTIVE, %AREA );
+my $AREAS = 0;
+
+sub _end { my $area = delete $AREA{ $_[0] }; $area->{active} = 0 if $area }
 
 sub _depth {
     my $depth = 0;
@@ -283,17 +286,16 @@ sub import {
     my $depth = _depth();
 
     # A repeated import inside an area being compiled changes nothing...
-    my $prev = $ACTIVE[$depth];
-    return if $prev && $prev->{active}
-        && ( !$prev->{marker} || $prev->{file} eq $file && $line > $prev->{line} );
-    my $area = $ACTIVE[$depth] = { active => 1, file => $file, line => $line };
+    return if $ACTIVE[$depth] && $ACTIVE[$depth]{active};
+    my $id   = ++$AREAS;
+    my $area = $ACTIVE[$depth] = $AREA{$id} = { active => 1 };
 
     my $scan = _new_scanner( $file, $line + 1 );
     my $done;
 
     Filter::Util::Call::filter_add( sub {
         if ($done) {
-            $area->{active} = 0;
+            _end($id);
             return 0;
         }
         $done = 1;
@@ -351,10 +353,10 @@ sub import {
             *{ $package . '::DATA' } = *DATA_glob;
         }
 
-        # After __DATA__ or __END__ an import elsewhere than further down this file starts a new area...
+        # Perl reads no more source after the marker, so the area ends where its code does...
         if ( defined $marker ) {
             Filter::Util::Call::filter_del();
-            $area->{marker} = 1 if $marker !~ /\bno\b/;
+            $marker = ";BEGIN { Podlite::_end($id) } $marker";
             $WORK += length $marker;
             $perl .= $marker;
         }

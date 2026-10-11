@@ -27,6 +27,7 @@ source_file( 'N.pm', 'use Podlite;', 'package N;', '=data n-data', '', '1;' );
 source_file( 'Mm.pm', 'use Podlite;', 'package main;', '=data module', '', 'package Mm;', '1;' );
 source_file( 'Ea.pm', 'package Ea;', 'use Podlite;', '=data a', '', '1;', '__END__', 'tail' );
 source_file( 'Eb.pm', 'package Eb;', 'use Podlite;', '=data b', '', '1;' );
+source_file( 'Ka.pm', 'package Ka;', 'use Podlite;', '=data a', '', '#line 1 "other.pm"', 'use Podlite;', '1;', '__END__' );
 source_file( 'twice.pl', 'package Tw;', 'use Podlite;', '=data again', '', 'print "S=$DATA";', '__END__' );
 
 sub prints {
@@ -82,6 +83,9 @@ prints( 'a module after one that ends at __END__ gets its data', "A=a\nB=b\n",
 prints( 'a repeated use in an area ended by __END__ keeps data', "B=first\nS=first\nsecond\n",
     'use Podlite;', '=begin data', 'first', 'second', '=end data', 'BEGIN { print "B=", scalar(<main::DATA>) }',
     'use Podlite;', 'print "S=$DATA";', '__END__' );
+
+prints( 'a repeated use after #line in an area ended by __END__', "A=a\nB=b\n",
+    'require Ka; require Eb;', 'print "A=$Ka::DATA", "B=$Eb::DATA";' );
 
 prints( 'a file ended by __END__ run twice gets its data each time', "S=again\nS=again\n",
     'do q(twice.pl) or die $@ || $! for 1 .. 2;' );
