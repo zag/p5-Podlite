@@ -41,4 +41,6 @@ on demand', 'lower-level content', ':masked', 'GE<lt>E<gt>' );
 
 covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block' );
 
+covers( 'Markup codes', 'GE<lt>E<gt>', 'WE<lt>E<gt>', 'AE<lt>E<gt>', ':download', ':new :title' );
+
 done_testing();

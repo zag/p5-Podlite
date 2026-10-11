@@ -827,7 +827,19 @@ Podlite supports inline formatting codes:
 
 =item CE<lt>E<gt> - Code/verbatim inline text
 
-=item LE<lt>E<gt> - Hyperlinks and cross-references
+=item LE<lt>E<gt> - Hyperlinks and cross-references; may end with link attributes (C<:new>, C<:title>, C<:lang>, C<:download>)
+
+=item WE<lt>E<gt> - Contextual backlinks; take the same link attributes
+
+=item AE<lt>E<gt> - Replaced by the contents of an C<=alias> macro
+
+=item GE<lt>E<gt> - Guarded text, concealed in rendered output (the inline form of C<:masked>)
+
+=item SE<lt>E<gt> - Space characters preserved
+
+=item XE<lt>E<gt> - Index entries
+
+=item ZE<lt>E<gt> - Zero-width comment, never rendered
 
 =item EE<lt>E<gt> - Entities and emoji
 
@@ -856,6 +868,10 @@ Podlite supports inline formatting codes:
 =item ME<lt>E<gt> - Custom markup codes
 
 =back
+
+Link attributes follow the link, after a space:
+
+    L<API Reference|https://api.example.com :new :title('Official documentation')>
 
 =head2 Version 1.0 Features
 
