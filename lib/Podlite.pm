@@ -522,7 +522,19 @@ by whitespace. See L</DIAGNOSTICS>.
 
 Podlite documents are specified using directives, which are used to declare
 configuration information and to delimit blocks of textual content. Every
-directive starts with an equals sign (C<=>) in the first column.
+directive starts with an equals sign (C<=>) as the first non-blank character of
+a line.
+
+Inside Perl code the filter recognizes an indented directive only when its word
+is defined by the specification: the directives themselves (C<=begin>,
+C<=end>, C<=for>, C<=config>, C<=set>, C<=alias>, C<=include>, C<=boundary>),
+the standard block names such as C<=head2>, C<=item> or C<=code>, and the
+semantic block names such as C<=SYNOPSIS>. An indented line such as C<=Foo>
+stays Perl.
+
+A block name is followed by one or more whitespace characters or by the end of
+the line. A line such as C<=head1(x)> or C<< =Foo::Bar->new >> is not Podlite
+markup and is left to Perl.
 
 The content of a document is specified within one or more blocks. Every Podlite
 block may be declared in any of three equivalent forms: delimited style,
@@ -583,7 +595,7 @@ For example:
 
 =head3 Abbreviated blocks
 
-Abbreviated blocks are introduced by an C<=> sign in the first column, which
+Abbreviated blocks are introduced by an C<=> sign at the start of a line, which
 is followed immediately by the typename of the block. The rest of the line is
 treated as block data, rather than as configuration. The content terminates at
 the next Podlite directive or the first blank line (which is not part of the
@@ -626,6 +638,38 @@ or:
     =begin head1
     Top Level Heading
     =end head1
+
+=head3 Directives
+
+Besides C<=begin>, C<=end> and C<=for>, the specification defines directives
+that are not blocks. Each takes the rest of its line and any following lines
+that start with C<=> and whitespace.
+
+C<=config> sets attributes for every block of a type:
+
+    =config head2 :numbered
+
+C<=set> sets attributes for the next block only; values may span lines and hold
+markup codes:
+
+    =set :caption('Product comparison') :id<table-1>
+    =begin table
+    Product    Price
+    Basic      10
+    =end table
+
+C<=alias> defines a macro used with AE<lt>E<gt>:
+
+    =alias PROGNAME Podlite
+
+C<=include> inserts content selected from other sources; it is a directive,
+not a block:
+
+    =include file:./includes/chapter01.podlite
+
+C<=boundary> marks a transition between major sections, such as chapters:
+
+    =boundary :caption<Part Two>
 
 =head2 Standard configuration options
 
