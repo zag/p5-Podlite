@@ -729,12 +729,25 @@ Shorthand: C<[x]> for checked, C<[ ]> for unchecked:
 
 =head3 :folded
 
-Specifies if block is foldable and default state (collapsed/expanded).
+Specifies that the block content is not presented immediately but is available
+on demand. C<:folded> or C<:folded(1)> conceals the content by default;
+C<:!folded> or C<:folded(0)> reveals it by default.
 
     =for table :folded :caption<Data>
 
-C<:!folded> or C<:folded(0)> = expanded by default.
-C<:folded> or C<:folded(1)> = collapsed by default.
+On a heading the attribute covers the heading and all its lower-level content.
+In non-interactive output the distinction may be shown by visual means, such
+as sidebar placement or reduced emphasis.
+
+=head3 :masked
+
+Marks the whole block as guarded: the content stays in the document but is
+concealed in rendered output. The inline counterpart is GE<lt>E<gt>.
+
+    =for para :masked
+    The API token is sk-12345.
+
+Masking hides content at render time only; the text remains in the source.
 
 =head3 :lang
 

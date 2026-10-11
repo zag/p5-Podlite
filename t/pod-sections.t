@@ -36,4 +36,7 @@ covers( 'DESCRIPTION', 'no Podlite;', '__END__', 'main::DATA', '=data-table', 'c
 covers( 'General syntactic structure', 'first non-blank character', 'indented directive', 'whitespace',
     '=set', '=include', '=boundary' );
 
+covers( 'Standard configuration options', 'available
+on demand', 'lower-level content', ':masked', 'GE<lt>E<gt>' );
+
 done_testing();
