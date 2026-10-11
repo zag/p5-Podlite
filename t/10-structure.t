@@ -141,6 +141,12 @@ prints( 'a marker right after a heading', "got=native\n",
 prints( 'a hash key spelled __DATA__ is not a marker', "x=7\n",
     'use Podlite;', 'my %x = (', '__DATA__ => 7,', ');', '=head1 T', '', 'print "x=$x{__DATA__}\n";' );
 
+prints( 'an indented marker', "native\n",
+    'use Podlite;', 'print scalar(<DATA>);', '    __DATA__', 'native' );
+
+prints( 'no Podlite right after an item ends the area', "after\n",
+    'use Podlite;', '=item x', 'no Podlite;', 'print "after\n";' );
+
 prints( 'a marker with a comment', "native\n",
     'use Podlite;', 'print scalar(<DATA>);', '__DATA__ # tail', 'native' );
 

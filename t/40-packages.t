@@ -24,6 +24,7 @@ sub source_file {
 
 source_file( 'M.pm', 'package M;', 'use Podlite;', '=data module-data', '', '1;' );
 source_file( 'N.pm', 'use Podlite;', 'package N;', '=data n-data', '', '1;' );
+source_file( 'Mm.pm', 'use Podlite;', 'package main;', '=data module', '', 'package Mm;', '1;' );
 
 sub prints {
     my ( $name, $expected, @lines ) = @_;
@@ -68,6 +69,16 @@ prints( 'a repeated use keeps data and position', "B=first\nR=second\n",
 prints( 'a package named in a code example gets no data', "bogus=undef\n",
     'use Podlite;', '=begin code', 'package Bogus;', '=end code', '=data x', '',
     'print "bogus=", $Bogus::DATA // "undef\n";' );
+
+prints( 'a module switching to package main keeps main data', "main=host\n",
+    'use Podlite;', '=data host', '', 'require Mm;', 'print "main=$main::DATA";' );
+
+prints( 'a repeated use after #line keeps data and position', "B=first\nR=second\n",
+    'use Podlite;', '=begin data', 'first', 'second', '=end data', 'BEGIN { print "B=", scalar(<main::DATA>) }',
+    '#line 900 "virtual.pl"', 'use Podlite;', 'print "R=", scalar(<main::DATA>) // "EOF\n";' );
+
+prints( 'a heredoc line spelled use Podlite stays text', "75736520506f646c6974653b0a\n",
+    'use Podlite;', 'my $s = <<END;', 'use Podlite;', 'END', 'print unpack("H*", $s), "\n";' );
 
 required( 'a required file with __DATA__ leaves main alone', "A=native\nM=EOF\nS=embed\n", '__DATA__' );
 

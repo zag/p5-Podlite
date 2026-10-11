@@ -12,29 +12,21 @@ our $WORK = 0;
 my $IDENT            = qr{ (?> [^\W\d] \w* )              }xms;
 my $QUAL_IDENT       = qr{ $IDENT (?: :: $IDENT)*         }xms;
 
-# Podlite identifiers: a letter or underscore, then letters, digits and
-# underscores; a hyphen or apostrophe only before a letter...
+# A hyphen or apostrophe only before a letter...
 
 my $NAME = qr{ [^\W\d] \w* (?: ['-] [^\W\d] \w* )* }xms;
 
-# Lines where the Perl parser takes over again...
 
 my $MARKER = qr{ \A [ \t]* (?: __(?:DATA|END)__ | no [ \t]+ Podlite [ \t]* ; ) [ \t]* (?: \# .* )? \r? \n? \z }xms;
 
-# A repeated import inside an area already being filtered...
-
-my $USE_AGAIN = qr{ \A [ \t]* use [ \t]+ Podlite [ \t]* ; [ \t]* (?: \# .* )? \r? \n? \z }xms;
-
-# Directives that end with their own line and its continuations...
 
 my %DIRECTIVE = map { $_ => 1 } qw( config set alias include boundary );
 
-# Blocks whose body is content rather than markup...
 
 my %VERBATIM = map { $_ => 1 }
     qw( code input output formula markdown data data-table picture toc );
 
-# Words that may start an indented directive...
+# Only words of the specification may start an indented directive...
 
 my @SEMANTIC = qw(
     NAME AUTHOR VERSION SYNOPSIS DESCRIPTION USAGE INTERFACE METHOD SUBROUTINE
@@ -75,7 +67,7 @@ sub _columns {
     return $col;
 }
 
-# Characters of a line for recognition; the bytes themselves are kept...
+# Recognition reads characters; output keeps the original bytes...
 
 sub _chars {
     my ($line) = @_;
@@ -100,7 +92,6 @@ sub _fail {
     die "Podlite: $message\n";
 }
 
-# A directive line: its column, its word and the rest after the word...
 
 sub _directive {
     my ( $chars, $margin ) = @_;
@@ -121,8 +112,7 @@ sub _typename {
     _fail( $scan, "malformed =$dir->{word} directive at $scan->{file} line $lineno" );
 }
 
-# A data line without the virtual margin of its block; a tab that crosses
-# the margin leaves spaces for the columns beyond it...
+# A tab that crosses the margin leaves spaces for the columns beyond it...
 
 sub _unindent {
     my ( $line, $margin ) = @_;
@@ -150,7 +140,6 @@ sub _end_para {
     $scan->{para} = undef;
 }
 
-# Feeds one physical line; returns what Perl should see for it...
 
 sub _feed {
     my ( $scan, $line ) = @_;
@@ -217,7 +206,6 @@ sub _feed {
 
     my $dir = _directive( $chars, $margin );
     if ( !$dir ) {
-        return ';' . $eol if !$top && $line =~ $USE_AGAIN;
         return $line unless $top;
         my ($space) = $chars =~ /\A([ \t]*)/;
         $scan->{para} = { kind => _columns($space) > $margin ? 'code' : 'text' };
@@ -280,24 +268,36 @@ sub _outside_blocks {
     return !@{ $scan->{stack} };
 }
 
+# Areas whose code is still being compiled, by depth of require...
+my @ACTIVE;
+
+sub _depth {
+    my $depth = 0;
+    for ( my $i = 1; my @frame = caller($i); $i++ ) {
+        $depth++ if $frame[7];
+    }
+    return $depth;
+}
+
 sub import {
     my ( $caller, $file, $line ) = caller;
+    my $depth = _depth();
 
-    # Only the program itself shares its data with main; a module that
-    # uses Podlite keeps its data to its own packages...
-    my $top_level = 1;
-    for ( my $i = 0; my @frame = caller($i); $i++ ) {
-        if ( $frame[7] ) { $top_level = 0; last }
-    }
+    # A repeated import inside an area being compiled changes nothing...
+    return if $ACTIVE[$depth] && $ACTIVE[$depth]{active};
+    my $area = $ACTIVE[$depth] = { active => 1 };
 
     my $scan = _new_scanner( $file, $line + 1 );
     my $done;
 
     Filter::Util::Call::filter_add( sub {
-        return 0 if $done;
+        if ($done) {
+            $area->{active} = 0;
+            return 0;
+        }
         $done = 1;
 
-        my ( $source, $perl, $marker ) = ( '', '' );
+        my ( $perl, $marker ) = ('');
         while (1) {
             $_ = '';
             my $status = Filter::Util::Call::filter_read();
@@ -307,8 +307,9 @@ sub import {
                 $marker = $_;
                 last;
             }
-            $source .= $_;
-            $perl   .= _feed( $scan, $_ );
+            my $out = _feed( $scan, $_ );
+            $WORK += length $out;
+            $perl .= $out;
         }
         _finish($scan);
 
@@ -319,17 +320,15 @@ sub import {
             s{ \r\n }{\n}gxms for @DATA;
         }
 
-        # Collect the importing package and the packages declared in the
-        # Perl code of this area...
+        # Data of a module stays with its own packages...
         my %packages;
-        $packages{$caller} = 1 if $top_level || $caller ne 'main';
-        $packages{main}    = 1 if $top_level;
+        $packages{$caller} = 1 if !$depth || $caller ne 'main';
+        $packages{main}    = 1 if !$depth;
         while ( $perl =~ m{ \s* package \s+ ($QUAL_IDENT) }gxms ) {
-            $packages{$1} = 1;
+            $packages{$1} = 1 if !$depth || $1 ne 'main';
         }
 
-        # Consolidate data and open a filehandle to it; a handle reads
-        # bytes, so wide characters are read through an encoding layer...
+        # A handle reads bytes, so wide data goes through an encoding layer...
         local *DATA_glob;
         my $DATA_as_str = join q{}, @DATA;
         $WORK += length $DATA_as_str;
@@ -345,7 +344,6 @@ sub import {
         open *DATA_glob, $layer, $backing
             or Carp::croak("Can't set up *DATA handle ($!)");
 
-        # Alias each package's *DATA, @DATA, and $DATA...
         for my $package ( keys %packages ) {
             no strict 'refs';
             *{ $package . '::DATA' } = *DATA_glob;
@@ -360,7 +358,11 @@ sub import {
     } );
 }
 
-sub unimport { }
+sub unimport {
+    my $area = $ACTIVE[ _depth() ];
+    $area->{active} = 0 if $area;
+}
+
 
 1;
 
