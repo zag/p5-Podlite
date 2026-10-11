@@ -288,8 +288,7 @@ sub import {
     my $depth = @units;
     my $unit  = join "\n", @units;
 
-    # A repeated import inside an area being compiled changes nothing; a unit
-    # whose compilation died never closes its area...
+    # A unit whose compilation died never closes its area, hence the unit check...
     my $prev = $ACTIVE[$depth];
     return if $prev && $prev->{active} && $prev->{unit} eq $unit;
     my $id   = ++$AREAS;
