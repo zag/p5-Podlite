@@ -456,6 +456,17 @@ Markdown blocks:
     - Code blocks with ```perl syntax```
     =end markdown
 
+Data blocks, read back by the program:
+
+    use Podlite;
+
+    =begin data
+    alpha
+    beta
+    =end data
+
+    print for <DATA>;
+
 =head1 DESCRIPTION
 
 Podlite is a lightweight markup language with a simple, consistent underlying
@@ -464,7 +475,9 @@ with no presentational components, focusing on simplicity and consistency.
 
 This module preprocesses your Perl code from the point at which the module is
 first used, stripping out any Podlite documentation while preserving line
-numbering for accurate error reporting.
+numbering for accurate error reporting. Filtering stops at a C<__DATA__> or
+C<__END__> line, or at a C<no Podlite;> line, outside any block; a later
+C<use Podlite;> starts it again.
 
 This means that, so long as your program starts with:
 
@@ -492,6 +505,18 @@ variable
 As a single concatenated input stream in the C<*DATA> filehandle.
 
 =back
+
+These variables and the filehandle belong to the package that uses the module
+and to every package declared in the filtered code. In the program itself they
+also appear in C<main>; a module that uses Podlite keeps its data to its own
+packages and never replaces the program's C<main::DATA>. A C<=data> block inside
+a verbatim block, such as a code example, is part of the example, and a
+C<=data-table> block is documentation; neither is data.
+
+Markup that cannot be parsed is a compile-time error naming the file and the
+line: an unclosed C<=begin>, an C<=end> without its C<=begin> or closing another
+block, and a C<=begin>, C<=for> or C<=end> line whose block name is not followed
+by whitespace. See L</DIAGNOSTICS>.
 
 =head2 General syntactic structure
 
