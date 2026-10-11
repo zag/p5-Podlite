@@ -273,22 +273,27 @@ my $AREAS = 0;
 
 sub _end { my $area = delete $AREA{ $_[0] }; $area->{active} = 0 if $area }
 
-sub _depth {
-    my $depth = 0;
+# The require statements that led to the code being compiled now...
+sub _units {
+    my @units;
     for ( my $i = 1; my @frame = caller($i); $i++ ) {
-        $depth++ if $frame[7];
+        push @units, join "\0", @frame[ 1, 2, 6 ] if $frame[7];
     }
-    return $depth;
+    return @units;
 }
 
 sub import {
     my ( $caller, $file, $line ) = caller;
-    my $depth = _depth();
+    my @units = _units();
+    my $depth = @units;
+    my $unit  = join "\n", @units;
 
-    # A repeated import inside an area being compiled changes nothing...
-    return if $ACTIVE[$depth] && $ACTIVE[$depth]{active};
+    # A repeated import inside an area being compiled changes nothing; a unit
+    # whose compilation died never closes its area...
+    my $prev = $ACTIVE[$depth];
+    return if $prev && $prev->{active} && $prev->{unit} eq $unit;
     my $id   = ++$AREAS;
-    my $area = $ACTIVE[$depth] = $AREA{$id} = { active => 1 };
+    my $area = $ACTIVE[$depth] = $AREA{$id} = { active => 1, unit => $unit };
 
     my $scan = _new_scanner( $file, $line + 1 );
     my $done;
@@ -366,7 +371,7 @@ sub import {
 }
 
 sub unimport {
-    my $area = $ACTIVE[ _depth() ];
+    my $area = $ACTIVE[ scalar _units() ];
     $area->{active} = 0 if $area;
 }
 

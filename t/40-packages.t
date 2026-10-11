@@ -28,6 +28,8 @@ source_file( 'Mm.pm', 'use Podlite;', 'package main;', '=data module', '', 'pack
 source_file( 'Ea.pm', 'package Ea;', 'use Podlite;', '=data a', '', '1;', '__END__', 'tail' );
 source_file( 'Eb.pm', 'package Eb;', 'use Podlite;', '=data b', '', '1;' );
 source_file( 'Ka.pm', 'package Ka;', 'use Podlite;', '=data a', '', '#line 1 "other.pm"', 'use Podlite;', '1;', '__END__' );
+source_file( 'Fa.pm', 'package Fa;', 'use Podlite;', 'BEGIN { die q(boom) }', '1;', '__END__' );
+source_file( 'Fc.pm', 'package Fc;', 'use Podlite;', '=data c', '', 'BEGIN { die q(boom) }', '1;' );
 source_file( 'twice.pl', 'package Tw;', 'use Podlite;', '=data again', '', 'print "S=$DATA";', '__END__' );
 
 sub prints {
@@ -80,9 +82,15 @@ prints( 'a module switching to package main keeps main data', "main=host\n",
 prints( 'a module after one that ends at __END__ gets its data', "A=a\nB=b\n",
     'require Ea; require Eb;', 'print "A=$Ea::DATA", "B=$Eb::DATA";' );
 
-prints( 'a repeated use in an area ended by __END__ keeps data', "B=first\nS=first\nsecond\n",
+prints( 'a repeated use in an area ended by __END__ keeps data and position', "B=first\nR=second\nS=first\nsecond\n",
     'use Podlite;', '=begin data', 'first', 'second', '=end data', 'BEGIN { print "B=", scalar(<main::DATA>) }',
-    'use Podlite;', 'print "S=$DATA";', '__END__' );
+    'use Podlite;', 'BEGIN { print "R=", scalar(<main::DATA>) // "EOF\n" }', 'print "S=$DATA";', '__END__' );
+
+prints( 'a module after one that died before __END__ gets its data', "B=b\n",
+    'eval { require Fa };', 'require Eb;', 'print "B=$Eb::DATA";' );
+
+prints( 'a module after one that died before its end gets its data', "B=b\n",
+    'eval { require Fc };', 'require Eb;', 'print "B=$Eb::DATA";' );
 
 prints( 'a repeated use after #line in an area ended by __END__', "A=a\nB=b\n",
     'require Ka; require Eb;', 'print "A=$Ka::DATA", "B=$Eb::DATA";' );
