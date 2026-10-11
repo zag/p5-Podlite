@@ -268,7 +268,6 @@ sub _outside_blocks {
     return !@{ $scan->{stack} };
 }
 
-# Areas whose code is still being compiled, by depth of require...
 my @ACTIVE;
 
 sub _depth {
@@ -324,6 +323,7 @@ sub import {
         my %packages;
         $packages{$caller} = 1 if !$depth || $caller ne 'main';
         $packages{main}    = 1 if !$depth;
+        $WORK += length $perl;
         while ( $perl =~ m{ \s* package \s+ ($QUAL_IDENT) }gxms ) {
             $packages{$1} = 1 if !$depth || $1 ne 'main';
         }
@@ -349,8 +349,11 @@ sub import {
             *{ $package . '::DATA' } = *DATA_glob;
         }
 
+        # Perl reads no more source after __DATA__ or __END__, so the area ends here...
         if ( defined $marker ) {
             Filter::Util::Call::filter_del();
+            $area->{active} = 0 if $marker !~ /\bno\b/;
+            $WORK += length $marker;
             $perl .= $marker;
         }
         $_ = $perl;

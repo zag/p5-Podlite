@@ -25,6 +25,8 @@ sub source_file {
 source_file( 'M.pm', 'package M;', 'use Podlite;', '=data module-data', '', '1;' );
 source_file( 'N.pm', 'use Podlite;', 'package N;', '=data n-data', '', '1;' );
 source_file( 'Mm.pm', 'use Podlite;', 'package main;', '=data module', '', 'package Mm;', '1;' );
+source_file( 'Ea.pm', 'package Ea;', 'use Podlite;', '=data a', '', '1;', '__END__', 'tail' );
+source_file( 'Eb.pm', 'package Eb;', 'use Podlite;', '=data b', '', '1;' );
 
 sub prints {
     my ( $name, $expected, @lines ) = @_;
@@ -72,6 +74,9 @@ prints( 'a package named in a code example gets no data', "bogus=undef\n",
 
 prints( 'a module switching to package main keeps main data', "main=host\n",
     'use Podlite;', '=data host', '', 'require Mm;', 'print "main=$main::DATA";' );
+
+prints( 'a module after one that ends at __END__ gets its data', "A=a\nB=b\n",
+    'require Ea; require Eb;', 'print "A=$Ea::DATA", "B=$Eb::DATA";' );
 
 prints( 'a repeated use after #line keeps data and position', "B=first\nR=second\n",
     'use Podlite;', '=begin data', 'first', 'second', '=end data', 'BEGIN { print "B=", scalar(<main::DATA>) }',
