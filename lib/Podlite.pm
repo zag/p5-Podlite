@@ -385,7 +385,8 @@ Podlite - Use Podlite markup language in Perl programs
 
 =head1 VERSION
 
-This document describes Podlite version 1.00
+This document describes Podlite version 2.00, which follows the Podlite
+specification 2.0
 
 =head1 SYNOPSIS
 
@@ -1029,6 +1030,24 @@ None. You C<use> the module and it takes care of everything.
 
 =over
 
+=item C<< Podlite: unclosed =begin %s at %s line %d >>
+
+A C<=begin> block has no matching C<=end> before the end of the filtered code.
+Every unclosed block is reported, innermost first.
+
+=item C<< Podlite: =end %s without =begin at %s line %d >>
+
+An C<=end> line closes no open block.
+
+=item C<< Podlite: =end %s at %s line %d does not close =begin %s at line %d >>
+
+An C<=end> line names a block other than the innermost open one.
+
+=item C<< Podlite: malformed =%s directive at %s line %d >>
+
+A C<=begin>, C<=for>, C<=end> or C<=config> line has no block name followed by
+whitespace or the end of the line, as in C<< =begin code:lang<perl> >>.
+
 =item C<< Can't set up *DATA handle (%s) >>
 
 The filter found at least one C<=data> block, but was unable to create a
@@ -1037,13 +1056,16 @@ parens).
 
 =back
 
+Each C<Podlite:> error stops compilation; nothing of the program runs.
+
 =head1 CONFIGURATION AND ENVIRONMENT
 
 Podlite requires no configuration files or environment variables.
 
 =head1 DEPENDENCIES
 
-Requires the standard module C<Filter::Simple>.
+Requires Perl 5.10.1 or later and the core modules C<Filter::Util::Call> and
+C<Carp>.
 
 =head1 LIMITATIONS
 
@@ -1062,8 +1084,48 @@ embedded Podlite markup.
 
 The contents of C<=data> blocks appear in the global variables C<$DATA> and
 C<@DATA>, and the global C<*DATA> filehandle, rather than in a special
-C<$?DATA> object. These variables and filehandle are accessible from C<main>
-and in every other package that is explicitly declared in the file.
+C<$?DATA> object. They are accessible from the package that uses the module,
+from C<main> in the program itself, and from every package declared with
+C<package NAME> in the filtered code. A package declared and closed before
+C<use Podlite> is not found; a C<package> statement inside a Perl string is.
+
+=item *
+
+Where Perl opens its own C<DATA> handle for a C<__DATA__> or C<__END__> tail,
+that handle takes the shared C<*DATA> glob; C<$DATA> and C<@DATA> keep the
+Podlite data.
+
+=item *
+
+A file loaded with C<do> or C<require> whose code is in package C<main> gets no
+data, because Perl gives both the same call frames and a module never replaces
+the program's C<main::DATA>. Declare a package in such a file. A file whose
+compilation died and that is loaded again by the same statement loses the
+markup of the second load.
+
+=item *
+
+The filter works on lines, not on Perl syntax. A line that looks like a
+directive inside a heredoc or a multiline string is stripped, and a line
+consisting of C<__DATA__>, C<__END__> or C<no Podlite;> ends filtering there.
+
+=item *
+
+A line such as C<=head1:> at the start of a Perl statement, a block name with no
+whitespace after it, is not Podlite markup; Perl itself skips its own POD from
+there to C<=cut> or the end of the file.
+
+=item *
+
+An indented abbreviated block with a user-defined name, and an upper-case name
+outside the semantic block list, are not recognized; without indentation they
+are.
+
+=item *
+
+The C<:key> and C<:encoding> attributes of C<=data> are not interpreted.
+GE<lt>E<gt>, C<:masked>, link attributes and fence attributes concern rendered
+output, which this filter does not produce.
 
 =item *
 
@@ -1081,9 +1143,9 @@ Please report any bugs  L<https://github.com/zag/p5-Podlite/issues>
 
 =over
 
-=item L<Podlite Specification|https://podlite.org/specification> - Official specification in HTML
+=item L<Podlite Specification 2.0|https://podlite.org/v2.0/specification> - Official specification in HTML
 
-=item L<Podlite Specification Source|https://github.com/podlite/podlite-specs> - Specification source code
+=item L<Podlite Specification 2.0 Source|https://github.com/podlite/podlite-specs/blob/v2.0.1/Specification.pod6> - Specification source code
 
 =item L<Podlite Implementation|https://github.com/podlite/podlite> - Main Podlite implementation
 
@@ -1093,7 +1155,7 @@ Please report any bugs  L<https://github.com/zag/p5-Podlite/issues>
 
 =item L<podlite.org|https://podlite.org> - Official website
 
-=item L<Filter::Simple> - The module used for source filtering
+=item L<Filter::Util::Call> - The module used for source filtering
 
 =back
 

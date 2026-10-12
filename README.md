@@ -7,11 +7,13 @@ This module is a source filter that allows you to use Podlite markup language in
 ## Installation
 
 ```bash
-perl Makefile.PL
-make
-make test
-make install
+perl Build.PL
+./Build
+./Build test
+./Build install
 ```
+
+Requires Perl 5.10.1 or later; `Filter::Util::Call` and `Carp` are core modules.
 
 ## Synopsis
 
@@ -106,13 +108,13 @@ For complete documentation, run:
 perldoc Podlite
 ```
 
-Or see the [Podlite Specification](https://podlite.org/specification) for a comprehensive reference.
+Or see the [Podlite Specification 2.0](https://podlite.org/v2.0/specification) for a comprehensive reference.
 
 ## Podlite Ecosystem
 
 ### Specification
-- [Official Specification (HTML)](https://podlite.org/specification)
-- [Specification Source](https://github.com/podlite/podlite-specs)
+- [Specification 2.0 (HTML)](https://podlite.org/v2.0/specification)
+- [Specification 2.0 Source](https://github.com/podlite/podlite-specs/blob/v2.0.1/Specification.pod6)
 - [Discussions](https://github.com/podlite/podlite-specs/discussions)
 
 ### Implementation
