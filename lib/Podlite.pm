@@ -16,12 +16,9 @@ my $QUAL_IDENT       = qr{ $IDENT (?: :: $IDENT)*         }xms;
 
 my $NAME = qr{ (?!\d)\w \w* (?: ['-] (?!\d)\w \w* )* }xms;
 
-
 my $MARKER = qr{ \A [ \t]* (?: __(?:DATA|END)__ | no [ \t]+ Podlite [ \t]* ; ) [ \t]* (?: \# .* )? \r? \n? \z }xms;
 
-
 my %DIRECTIVE = map { $_ => 1 } qw( config set alias include boundary );
-
 
 my %VERBATIM = map { $_ => 1 }
     qw( code input output formula markdown data data-table picture toc );
@@ -92,7 +89,6 @@ sub _fail {
     die "Podlite: $message\n";
 }
 
-
 sub _directive {
     my ( $chars, $margin ) = @_;
     $chars =~ /\A([ \t]*)=($NAME)(?=\h|\z)(.*)\z/s or return;
@@ -139,7 +135,6 @@ sub _end_para {
     _keep_data( $scan, $para->{body} ) if $para->{kind} eq 'data';
     $scan->{para} = undef;
 }
-
 
 sub _feed {
     my ( $scan, $line ) = @_;
@@ -373,7 +368,6 @@ sub unimport {
     my $area = $ACTIVE[ scalar _units() ];
     $area->{active} = 0 if $area;
 }
-
 
 1;
 
