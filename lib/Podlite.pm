@@ -873,9 +873,36 @@ Link attributes follow the link, after a space:
 
     L<API Reference|https://api.example.com :new :title('Official documentation')>
 
-=head2 Version 1.0 Features
+=head2 Version 2.0 Features
 
-Podlite 1.0 includes many advanced features:
+Specification 2.0 adds:
+
+=over
+
+=item B<Fenced code attributes> - Podlite attributes after the language of a Markdown fence: C<```python :caption<Example>>
+
+=item B<Link attributes> - C<:new>, C<:title>, C<:lang>, C<:download> on LE<lt>E<gt> and WE<lt>E<gt>
+
+=item B<Table error recovery> - Defined handling of malformed C<=table> rows
+
+=item B<Section boundaries> - The C<=boundary> directive
+
+=item B<Content masking> - GE<lt>E<gt> code and C<:masked> attribute
+
+=item B<Attribute assignment> - The C<=set> directive for the next block, with multiline values and markup
+
+=item B<MIME parameters> - C<:mime-type('text/csv; header=present')>; C<header=present|absent> for CSV and TSV
+
+=item B<Data tables> - The C<=data-table> block with C<:src>, C<:columns>, C<:rename>
+
+=back
+
+It changes: C<=include> is a directive, C<:folded> has a refined definition,
+and attribute names in examples are consistent. Outdated string attribute
+formats are removed: a string with spaces is written C<:caption('Two words')>,
+not C<< :caption<Two words> >>.
+
+=head3 Introduced in 1.0
 
 =over
 

@@ -43,4 +43,6 @@ covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block' );
 
 covers( 'Markup codes', 'GE<lt>E<gt>', 'WE<lt>E<gt>', 'AE<lt>E<gt>', ':download', ':new :title' );
 
+covers( 'Version 2.0 Features', '=boundary', '=set', '=data-table', 'header=present', 'directive', 'Introduced in 1.0' );
+
 done_testing();
