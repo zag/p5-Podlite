@@ -55,7 +55,8 @@ covers( 'EXAMPLES', '=set', 'data-table :src', 'header=present' );
     my @parts = split /^=head2 (.*)\n/m, $examples;
     shift @parts;
     while ( my ( $title, $body ) = splice @parts, 0, 2 ) {
-        my $code = join '', map { s/^    //r } grep { /^    / || /^\s*$/ } split /^/, $body;
+        my $code = join '', grep { /^    / || /^\s*$/ } split /^/, $body;
+        $code =~ s/^    //mg;
         $code = "use Podlite;\n$code" unless $code =~ /^use Podlite;/m;
         my $run = run_perl($code);
         ok( $run->{exit} == 0 && $run->{stderr} eq '', "example runs: $title" ) or diag( $run->{stderr} );
