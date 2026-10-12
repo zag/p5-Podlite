@@ -1010,6 +1010,21 @@ None. You C<use> the module and it takes care of everything.
 
     print "Config: $config->{title} v$config->{version}\n";
 
+=head2 Embedded Data
+
+    use Podlite;
+
+    =begin data :key<sales> :mime-type('text/csv; header=present')
+    quarter,revenue
+    Q1,120
+    =end data
+
+    =set :caption('Revenue by quarter')
+    =for data-table :src<data:sales>
+
+    my ($header, @rows) = <DATA>;
+    print "rows: ", scalar(@rows), "\n";
+
 =head1 DIAGNOSTICS
 
 =over

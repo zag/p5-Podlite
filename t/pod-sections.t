@@ -4,6 +4,8 @@ use warnings;
 use Test::More;
 use FindBin;
 use File::Spec;
+use lib "$FindBin::Bin/lib";
+use PodliteRun qw(run_perl);
 
 unless ( $ENV{RELEASE_TESTING} ) {
     plan( skip_all => "Author tests not required for installation" );
@@ -44,5 +46,20 @@ covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block' );
 covers( 'Markup codes', 'GE<lt>E<gt>', 'WE<lt>E<gt>', 'AE<lt>E<gt>', ':download', ':new :title' );
 
 covers( 'Version 2.0 Features', '=boundary', '=set', '=data-table', 'header=present', 'directive', 'Introduced in 1.0' );
+
+covers( 'EXAMPLES', '=set', 'data-table :src', 'header=present' );
+
+# Every example runs through the filter...
+{
+    my $examples = section('EXAMPLES');
+    my @parts = split /^=head2 (.*)\n/m, $examples;
+    shift @parts;
+    while ( my ( $title, $body ) = splice @parts, 0, 2 ) {
+        my $code = join '', map { s/^    //r } grep { /^    / || /^\s*$/ } split /^/, $body;
+        $code = "use Podlite;\n$code" unless $code =~ /^use Podlite;/m;
+        my $run = run_perl($code);
+        ok( $run->{exit} == 0 && $run->{stderr} eq '', "example runs: $title" ) or diag( $run->{stderr} );
+    }
+}
 
 done_testing();
