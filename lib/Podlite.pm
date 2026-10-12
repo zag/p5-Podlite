@@ -9,12 +9,12 @@ use Carp ();
 
 our $WORK = 0;
 
-my $IDENT            = qr{ (?> [^\W\d] \w* )              }xms;
+my $IDENT            = qr{ (?> (?!\d)\w \w* )              }xms;
 my $QUAL_IDENT       = qr{ $IDENT (?: :: $IDENT)*         }xms;
 
 # A hyphen or apostrophe only before a letter...
 
-my $NAME = qr{ [^\W\d] \w* (?: ['-] [^\W\d] \w* )* }xms;
+my $NAME = qr{ (?!\d)\w \w* (?: ['-] (?!\d)\w \w* )* }xms;
 
 
 my $MARKER = qr{ \A [ \t]* (?: __(?:DATA|END)__ | no [ \t]+ Podlite [ \t]* ; ) [ \t]* (?: \# .* )? \r? \n? \z }xms;
