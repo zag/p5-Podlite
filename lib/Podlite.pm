@@ -14,7 +14,7 @@ my $QUAL_IDENT       = qr{ $IDENT (?: :: $IDENT)*         }xms;
 
 # A hyphen or apostrophe only before a letter...
 
-my $NAME = qr{ [\p{Alphabetic}_] \w* (?: ['-] [\p{Alphabetic}_] \w* )* }xms;
+my $NAME = qr{ [\p{Alphabetic}_] [\p{Alphabetic}\p{Nd}_]* (?: ['-] [\p{Alphabetic}_] [\p{Alphabetic}\p{Nd}_]* )* }xms;
 
 # Perl 5.10 cannot load Unicode tables from inside a filter, so load them now...
 my $TABLES = "\x{100}";

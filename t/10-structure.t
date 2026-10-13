@@ -131,6 +131,8 @@ fails( 'two unclosed blocks',
     'use Podlite;', '=begin pod', '=begin nested', 'body', '', 'print "alive\n";' );
 fails( 'opener with a name that starts with a connector', "Podlite: malformed =begin directive at - line 3\n",
     'use utf8;', 'use Podlite;', "=begin \x{e2}\x{80}\x{bf}x", 'body', "=end \x{e2}\x{80}\x{bf}x", 'print "alive\n";' );
+fails( 'opener with a connector inside the name', "Podlite: malformed =begin directive at - line 3\n",
+    'use utf8;', 'use Podlite;', "=begin a\x{e2}\x{80}\x{bf}b", 'body', "=end a\x{e2}\x{80}\x{bf}b", 'print "alive\n";' );
 fails( 'opener without a name followed by space', "Podlite: malformed =begin directive at - line 2\n",
     'use Podlite;', '=begin code:lang<perl>', 'x', '=end code', 'print "alive\n";' );
 
