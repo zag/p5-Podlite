@@ -730,8 +730,8 @@ Shorthand: C<[x]> for checked, C<[ ]> for unchecked:
 =head3 :folded
 
 Specifies that the block content is not presented immediately but is available
-on demand. C<:folded> or C<:folded(1)> conceals the content by default;
-C<:!folded> or C<:folded(0)> reveals it by default.
+on demand. C<:folded> or C<:folded(1)> hides the content by default.
+C<:!folded> or C<:folded(0)> shows it by default.
 
     =for table :folded :caption<Data>
 
@@ -747,7 +747,7 @@ concealed in rendered output. The inline counterpart is GE<lt>E<gt>.
     =for para :masked
     The API token is sk-12345.
 
-Masking hides content at render time only; the text remains in the source.
+Masking only changes the rendered output. The text is still in the source file.
 
 =head3 :lang
 
