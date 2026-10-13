@@ -1056,7 +1056,9 @@ parens).
 
 =back
 
-Each C<Podlite:> error stops compilation; nothing of the program runs.
+Each C<Podlite:> error stops compilation before any code after the
+C<use Podlite;> line runs; only code on that same line, such as a C<BEGIN>
+block, has run by then.
 
 =head1 CONFIGURATION AND ENVIRONMENT
 
@@ -1087,7 +1089,8 @@ C<@DATA>, and the global C<*DATA> filehandle, rather than in a special
 C<$?DATA> object. They are accessible from the package that uses the module,
 from C<main> in the program itself, and from every package declared with
 C<package NAME> in the filtered code. A package declared and closed before
-C<use Podlite> is not found; a C<package> statement inside a Perl string is.
+C<use Podlite> is not found; a C<package> statement inside a Perl string is, and
+one with a comment between C<package> and the name is not.
 
 =item *
 
