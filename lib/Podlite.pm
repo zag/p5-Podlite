@@ -14,7 +14,12 @@ my $QUAL_IDENT       = qr{ $IDENT (?: :: $IDENT)*         }xms;
 
 # A hyphen or apostrophe only before a letter...
 
-my $NAME = qr{ (?!\d)\w \w* (?: ['-] (?!\d)\w \w* )* }xms;
+my $NAME = qr{ [\p{Alphabetic}_] \w* (?: ['-] [\p{Alphabetic}_] \w* )* }xms;
+
+# Perl 5.10 cannot load Unicode tables from inside a filter, so load them now...
+my $TABLES = "\x{100}";
+utf8::upgrade($TABLES);
+$TABLES =~ $NAME;
 
 my $MARKER = qr{ \A [ \t]* (?: __(?:DATA|END)__ | no [ \t]+ Podlite [ \t]* ; ) [ \t]* (?: \# .* )? \r? \n? \z }xms;
 
@@ -41,10 +46,11 @@ my %INDENTED = map { $_ => 1 } (
 
 sub _plurals {
     my ($word) = @_;
-    my @forms = ( $word . 'S' );
-    push @forms, substr( $word, 0, -1 ) . 'IES' if $word =~ /Y\z/;
-    push @forms, $word . 'ES' if $word =~ /(?:X|S|SH|CH)\z/;
-    push @forms, 'SYNOPSES'   if $word eq 'SYNOPSIS';
+    return 'SYNOPSES' if $word eq 'SYNOPSIS';
+    my @forms
+        = $word =~ /[^AEIOU]Y\z/     ? substr( $word, 0, -1 ) . 'IES'
+        : $word =~ /(?:X|S|SH|CH)\z/ ? $word . 'ES'
+        :                              $word . 'S';
     push @forms, 'INDICES'    if $word eq 'INDEX';
     push @forms, 'APPENDICES' if $word eq 'APPENDIX';
     return @forms;

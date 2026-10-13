@@ -88,6 +88,12 @@ prints( 'indented abbreviated custom block name stays Perl', "Foo\n",
 prints( 'indented upper-case word outside the semantic list stays Perl', "v=16\n",
     'use Podlite;', 'use constant TIMEOUT => 8;', 'my $v', '    =TIMEOUT * 2;', 'print "v=$v\n";' );
 
+prints( 'an indented word that is not a semantic plural stays Perl', "v=1\n",
+    'use Podlite;', 'my $v', '    =SUMMARYS', '    + 1;', 'print "v=$v\n";' );
+
+prints( 'an indented semantic plural is a block', "after\n",
+    'use Podlite;', 'if (1) {', '    =SUMMARIES', '    text', '', '}', 'print "after\n";' );
+
 prints( 'underscore starts a block name', "after\n",
     'use Podlite;', '=begin _X', 'text', '=end _X', 'print "after\n";' );
 
@@ -123,6 +129,8 @@ fails( 'mismatched closer', "Podlite: =end code at - line 4 does not close =begi
 fails( 'two unclosed blocks',
     "Podlite: unclosed =begin nested at - line 3\nPodlite: unclosed =begin pod at - line 2\n",
     'use Podlite;', '=begin pod', '=begin nested', 'body', '', 'print "alive\n";' );
+fails( 'opener with a name that starts with a connector', "Podlite: malformed =begin directive at - line 3\n",
+    'use utf8;', 'use Podlite;', "=begin \x{e2}\x{80}\x{bf}x", 'body', "=end \x{e2}\x{80}\x{bf}x", 'print "alive\n";' );
 fails( 'opener without a name followed by space', "Podlite: malformed =begin directive at - line 2\n",
     'use Podlite;', '=begin code:lang<perl>', 'x', '=end code', 'print "alive\n";' );
 
