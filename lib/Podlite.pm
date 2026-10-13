@@ -650,8 +650,8 @@ C<=config> sets attributes for every block of a type:
 
     =config head2 :numbered
 
-C<=set> sets attributes for the next block only; values may span lines and hold
-markup codes:
+C<=set> sets attributes for the next block only. Its values may span several
+lines and contain markup codes:
 
     =set :caption('Product comparison') :id<table-1>
     =begin table
@@ -663,8 +663,7 @@ C<=alias> defines a macro used with AE<lt>E<gt>:
 
     =alias PROGNAME Podlite
 
-C<=include> inserts content selected from other sources; it is a directive,
-not a block:
+C<=include> inserts content from other sources. Since 2.0 it is a directive:
 
     =include file:./includes/chapter01.podlite
 
