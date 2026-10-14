@@ -1056,8 +1056,8 @@ parens).
 =back
 
 Each C<Podlite:> error stops compilation before any code after the
-C<use Podlite;> line runs; only code on that same line, such as a C<BEGIN>
-block, has run by then.
+C<use Podlite;> line runs. Only code on that same line, such as a C<BEGIN>
+block, may already have run.
 
 =head1 CONFIGURATION AND ENVIRONMENT
 
