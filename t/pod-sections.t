@@ -38,8 +38,8 @@ covers( 'DESCRIPTION', 'no Podlite;', '__END__', 'main::DATA', '=data-table', 'c
 covers( 'General syntactic structure', 'first non-blank character', 'indented directive', 'whitespace',
     '=set', '=include', '=boundary' );
 
-covers( 'Standard configuration options', 'available
-on demand', 'lower-level content', ':masked', 'GE<lt>E<gt>' );
+covers( 'Standard configuration options', 'hidden until the reader opens it', 'lower-level content', ':masked',
+    'GE<lt>E<gt>' );
 
 covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block' );
 
