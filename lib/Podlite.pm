@@ -511,13 +511,13 @@ These variables and the filehandle belong to the package that uses the module
 and to every package declared in the filtered code. In the program itself they
 also appear in C<main>. A module that uses Podlite keeps its data in its own
 packages and does not touch the program's C<main::DATA>. A C<=data> block inside
-a code example belongs to the example and is not collected. A C<=data-table>
+a verbatim block, such as a code example, is not collected. A C<=data-table>
 block is not collected either.
 
 Markup that cannot be parsed is a compile-time error naming the file and the
 line: an unclosed C<=begin>, an C<=end> without its C<=begin> or closing another
-block, and a C<=begin>, C<=for> or C<=end> line whose block name is not followed
-by whitespace. See L</DIAGNOSTICS>.
+block, and a C<=begin>, C<=for> or C<=end> line with no valid block name, or with
+something other than whitespace or the end of the line right after the name. See L</DIAGNOSTICS>.
 
 =head2 General syntactic structure
 
