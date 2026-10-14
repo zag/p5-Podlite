@@ -827,9 +827,9 @@ Podlite supports inline formatting codes:
 
 =item CE<lt>E<gt> - Code/verbatim inline text
 
-=item LE<lt>E<gt> - Hyperlinks and cross-references; may end with link attributes (C<:new>, C<:title>, C<:lang>, C<:download>)
+=item LE<lt>E<gt> - Hyperlinks and cross-references, optionally with link attributes (C<:new>, C<:title>, C<:lang>, C<:download>)
 
-=item WE<lt>E<gt> - Contextual backlinks; take the same link attributes
+=item WE<lt>E<gt> - Contextual backlinks, with the same link attributes
 
 =item AE<lt>E<gt> - Replaced by the contents of an C<=alias> macro
 
