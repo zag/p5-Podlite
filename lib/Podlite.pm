@@ -794,7 +794,7 @@ Podlite supports many block types including:
 
 =item Data blocks (C<=data>) - Binary or text data sections
 
-=item Data tables (C<=data-table>) - CSV and TSV data rendered as a table, from the block body, a file (C<:src>) or a C<=data> block; C<:columns> and C<:rename> select and name the columns
+=item Data tables (C<=data-table>) - CSV and TSV data rendered as a table, from the block body, a file (C<:src>) or a C<=data> block, with C<:columns> and C<:rename> to pick and rename columns
 
 =item Table of contents (C<=toc>) - Auto-generated TOC
 
