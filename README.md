@@ -13,7 +13,7 @@ perl Build.PL
 ./Build install
 ```
 
-Requires Perl 5.10.1 or later; `Filter::Util::Call` and `Carp` are core modules.
+Requires Perl 5.10.1 or later. `Filter::Util::Call` and `Carp` come with Perl.
 
 ## Synopsis
 

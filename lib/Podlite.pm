@@ -1088,40 +1088,41 @@ C<@DATA>, and the global C<*DATA> filehandle, rather than in a special
 C<$?DATA> object. They are accessible from the package that uses the module,
 from C<main> in the program itself, and from every package declared with
 C<package NAME> in the filtered code. A package declared and closed before
-C<use Podlite> is not found; a C<package> statement inside a Perl string is, and
-one with a comment between C<package> and the name is not.
+C<use Podlite> is not found, nor is a C<package> statement with a comment
+between C<package> and the name. A C<package> statement inside a Perl string
+is found.
 
 =item *
 
 Where Perl opens its own C<DATA> handle for a C<__DATA__> or C<__END__> tail,
-that handle takes the shared C<*DATA> glob; C<$DATA> and C<@DATA> keep the
-Podlite data.
+that handle takes over the shared C<*DATA> glob. C<$DATA> and C<@DATA> still
+hold the Podlite data.
 
 =item *
 
 A file loaded with C<do> or C<require> whose code is in package C<main> gets no
-data, because Perl gives both the same call frames and a module never replaces
-the program's C<main::DATA>. Declare a package in such a file. A file whose
-compilation died and that is loaded again by the same statement loses the
-markup of the second load.
+data. The module cannot tell such a file from a module, and a module never
+touches the program's C<main::DATA>. Declare a package in such a file. If a
+file fails to compile and the same statement loads it again, the second load
+is not filtered.
 
 =item *
 
-The filter works on lines, not on Perl syntax. A line that looks like a
-directive inside a heredoc or a multiline string is stripped, and a line
-consisting of C<__DATA__>, C<__END__> or C<no Podlite;> ends filtering there.
+The filter reads lines and does not parse Perl. A line inside a heredoc or a
+multiline string that looks like a directive is stripped. A line that consists
+of C<__DATA__>, C<__END__> or C<no Podlite;> ends filtering at that point.
 
 =item *
 
-A line such as C<=head1:> at the start of a Perl statement, a block name with no
-whitespace after it, is not Podlite markup; Perl itself skips its own POD from
-there to C<=cut> or the end of the file.
+A line such as C<=head1:> at the start of a Perl statement has no whitespace
+after the block name, so it is not Podlite markup. Perl reads it as the start
+of its own POD and skips everything up to C<=cut> or the end of the file.
 
 =item *
 
-An indented abbreviated block with a user-defined name, and an upper-case name
-outside the semantic block list, are not recognized; without indentation they
-are.
+With indentation, an abbreviated block with a user-defined name is not
+recognized, and neither is an upper-case name outside the semantic block list.
+Without indentation both are recognized.
 
 =item *
 
