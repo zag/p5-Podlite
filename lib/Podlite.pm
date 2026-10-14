@@ -891,16 +891,16 @@ Specification 2.0 adds:
 
 =item B<Attribute assignment> - The C<=set> directive for the next block, with multiline values and markup
 
-=item B<MIME parameters> - C<:mime-type('text/csv; header=present')>; C<header=present|absent> for CSV and TSV
+=item B<MIME parameters> - C<:mime-type('text/csv; header=present')>, where C<header=present|absent> marks a CSV or TSV header row
 
 =item B<Data tables> - The C<=data-table> block with C<:src>, C<:columns>, C<:rename>
 
 =back
 
-It changes: C<=include> is a directive, C<:folded> has a refined definition,
-and attribute names in examples are consistent. Outdated string attribute
-formats are removed: a string with spaces is written C<:caption('Two words')>,
-not C<< :caption<Two words> >>.
+Also in 2.0: C<=include> becomes a directive, C<:folded> gets a refined
+definition, and attribute names in examples are made consistent. Outdated
+string attribute formats are removed. A string with spaces is written
+C<:caption('Two words')>, not C<< :caption<Two words> >>.
 
 =head3 Introduced in 1.0
 
