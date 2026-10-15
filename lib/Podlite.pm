@@ -741,13 +741,12 @@ as sidebar placement or reduced emphasis.
 
 =head3 :masked
 
-Hides the block content in rendered output. The inline counterpart is
-GE<lt>E<gt>.
+Hides the block content when rendered but leaves the source unchanged. The
+inline counterpart is GE<lt>E<gt>.
 
     =for para :masked
     The API token is sk-12345.
 
-Masking only changes the rendered output. The text is still in the source file.
 
 =head3 :lang
 
