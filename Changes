@@ -6,11 +6,10 @@ Revision history for Podlite
       the module needs Perl 5.10.1 and only core modules
     - broken markup stops compilation with an error naming the file and
       line: an unclosed =begin, a stray or mismatched =end, a =begin, =for
-      or =end line without a block name followed by whitespace
+      or =end line with no valid block name or with no space after it
     - a block name must be followed by whitespace or the end of the line;
       =head1(x) or =Foo::Bar->new stays Perl
-    - a block name starts with a letter or underscore and continues with
-      letters, digits and underscores, as the specification defines
+    - block names follow the identifier rules of the specification
     - indented directives are recognized for words the specification
       defines; an indented user-defined abbreviated block stays Perl
     - code after =set, =alias, =include and =boundary lines runs; 1.00
