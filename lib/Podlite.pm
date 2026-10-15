@@ -1086,8 +1086,8 @@ The contents of C<=data> blocks appear in the global variables C<$DATA> and
 C<@DATA>, and the global C<*DATA> filehandle, rather than in a special
 C<$?DATA> object. They are accessible from the package that uses the module,
 from C<main> in the program itself, and from every package declared with
-C<package NAME> in the filtered code. A package declared and closed before
-C<use Podlite> is not found, nor is a C<package> statement with a comment
+C<package NAME> in the filtered code. A package that the code leaves
+before C<use Podlite> is not found, nor is a C<package> statement with a comment
 between C<package> and the name. A C<package> statement inside a Perl string
 is found.
 
@@ -1100,8 +1100,8 @@ hold the Podlite data.
 =item *
 
 A file loaded with C<do> or C<require> whose code is in package C<main> gets no
-data. The module cannot tell such a file from a module, and a module never
-touches the program's C<main::DATA>. Declare a package in such a file. If a
+data. Perl shows such a file to the filter exactly as it shows a module, and a
+module never touches the program's C<main::DATA>. Declare a package in such a file. If a
 file fails to compile and the same statement loads it again, the second load
 is not filtered.
 
