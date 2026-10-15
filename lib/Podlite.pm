@@ -897,10 +897,9 @@ Specification 2.0 adds:
 
 =back
 
-Also in 2.0: C<=include> becomes a directive, C<:folded> gets a refined
-definition, and attribute names in examples are made consistent. Outdated
-string attribute formats are removed. A string with spaces is written
-C<:caption('Two words')>, not C<< :caption<Two words> >>.
+Specification 2.0 also makes C<=include> a directive and refines C<:folded>. Its
+examples use consistent attribute names and quote a string with spaces, as in
+C<:caption('Two words')>; the old form C<< :caption<Two words> >> is gone.
 
 =head3 Introduced in 1.0
 
