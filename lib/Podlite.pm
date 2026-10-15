@@ -899,7 +899,7 @@ Specification 2.0 adds:
 
 Specification 2.0 also makes C<=include> a directive and refines C<:folded>. Its
 examples use consistent attribute names and quote a string with spaces, as in
-C<:caption('Two words')>; the old form C<< :caption<Two words> >> is gone.
+C<:caption('Two words')>. The old form C<< :caption<Two words> >> is gone.
 
 =head3 Introduced in 1.0
 
