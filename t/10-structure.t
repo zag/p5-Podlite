@@ -215,7 +215,11 @@ prints( 'a marker in a fixture body is content', "after\nnative\n",
     'use Podlite;', '=begin fixture', '__END__', '=end fixture', 'print "after\n";', 'print scalar(<DATA>);', '__DATA__',
     'native' );
 
-prints( 'a marker ends a paragraph fixture', '', 'use Podlite;', '=for fixture', '__END__', '', 'print "alive\n";' );
+{
+    my $run = run_perl( program( 'use Podlite;', '=for fixture', '__END__', '', 'print "alive\n";' ) );
+    is( $run->{stdout} . $run->{stderr}, '', 'a marker ends a paragraph fixture' );
+    is( $run->{exit}, 0, 'a marker ends a paragraph fixture: exit code' );
+}
 
 prints( 'a marker inside a test is content of the fixture paragraph', "alive\n",
     'use Podlite;', '=begin test', '=for fixture', '__END__', '', '=end test', 'print "alive\n";' );

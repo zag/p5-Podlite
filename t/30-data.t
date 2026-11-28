@@ -148,4 +148,10 @@ views( 'a continuation-like line at another margin is data', '20203d20780a',
 views( 'a bare = is data', '3d0a3d203a63617074696f6e3c583e0a410a',
     program( 'use Podlite;', '=begin data', '=', '= :caption<X>', 'A', '=end data', $VIEWS ) );
 
+views( 'a continuation with a no-break space is data', '3dc2a03a783c313e0a410a',
+    program( 'use Podlite;', '=begin data', "=\x{c2}\x{a0}:x<1>", 'A', '=end data', $VIEWS ) );
+
+views( 'a continuation after a tab is configuration', '410a',
+    program( 'use Podlite;', '=begin data', "=\t:x<1>", 'A', '=end data', $VIEWS ) );
+
 done_testing();
