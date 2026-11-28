@@ -46,7 +46,8 @@ covers( 'Standard configuration options', 'hidden until the reader opens it', 'l
 covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block', 'C<=resource>', 'its caption',
     'Groups', 'next directive, indented or not', 'is C<present> when it is', 'overrides it' );
 
-covers( 'Markup codes', 'GE<lt>E<gt>', 'WE<lt>E<gt>', 'AE<lt>E<gt>', ':download', ':new :title' );
+covers( 'Markup codes', 'GE<lt>E<gt>', 'WE<lt>E<gt>', 'AE<lt>E<gt>', ':download', ':new :title',
+    'in which it is written', 'YE<lt>E<gt> are reserved' );
 
 covers( 'Version 2.0 Features', '=boundary', '=set', '=data-table', 'header=present', 'directive', 'Introduced in 1.0' );
 

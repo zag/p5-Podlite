@@ -907,6 +907,10 @@ Link attributes follow the link, after a space:
 
     L<API Reference|https://api.example.com :new :title('Official documentation')>
 
+A relative link resolves against the file in which it is written, not the
+document that includes it. QE<lt>E<gt> and YE<lt>E<gt> are reserved and are not
+written in documents.
+
 =head2 Version 2.0 Features
 
 Specification 2.0 adds:
