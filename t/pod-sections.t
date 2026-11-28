@@ -53,7 +53,8 @@ covers( 'Version 3.0 Features', '=boundary', '=set', '=data-table', 'header=pres
     'Introduced in 2.0', 'Selector predicates', 'Universal pattern', 'Internal addresses', 'C<:absent>',
     'Tests of the specification', 'scope of C<=alias>', 'defaults to C<present>', 'syntax of blocks',
     'C<doc:> links', 'summary row of ME<lt>E<gt>', 'tests and', 'C<:notice>, corrected in 2.0.1',
-    'override the format of a C<data:> source' );
+    'override the format of a C<data:> source', 'a selector expression', 'listed at the end',
+    'paragraphs of the tests', 'ahead of C<:caption>' );
 is( scalar( () = $pod =~ /^=head2 Version 3\.0 Features$/mg ), 1, 'one Version 3.0 Features heading' );
 ok( $pod !~ /^=head2 Version 2\.0 Features$/m, 'no Version 2.0 Features heading' );
 

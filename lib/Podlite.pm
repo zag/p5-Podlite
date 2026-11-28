@@ -923,11 +923,11 @@ Specification 3.0 adds:
 
 =item B<Internal addresses> - In selectors and links; a column of a C<data:> source is addressed by its heading
 
-=item B<Test blocks> - C<=test> with C<=fixture>, C<=assert> (also with C<:absent>) and C<=resource>
+=item B<Test blocks> - C<=test> with C<=fixture>, C<=assert> (a selector expression, also with C<:absent>) and C<=resource>
 
 =item B<Groups> - A C<=pod> block nested in another groups its blocks
 
-=item B<Tests of the specification> - Files under C<t/>, placed beside the rules they check
+=item B<Tests of the specification> - Files under C<t/>, placed beside the rules they check and listed at the end; details of rules moved into paragraphs of the tests
 
 =back
 
@@ -936,7 +936,7 @@ configuration takes precedence, the scope of C<=alias>, the default language of
 a code block, relative paths in sources, pictures and links, the syntax of blocks
 and markup codes, and the virtual margin, which now ends with its block. An
 C<=include> of a whole source brings its blocks, a C<=picture> takes its source
-from C<:src> and reads its content as the caption, C<:mime-type> on a
+from C<:src> and reads its content as the caption ahead of C<:caption>, C<:mime-type> on a
 C<=data-table> may override the format of a C<data:> source, and the C<header>
 parameter of CSV and TSV defaults to C<present>. It also changes how documents
 are named for C<doc:> links, the summary row of ME<lt>E<gt>, and how tests and
