@@ -153,6 +153,11 @@ sub _feed {
     my $blank = $chars =~ /\A\h*\z/;
 
     if ( $top && $top->{verbatim} ) {
+        # Lines of = and a space or tab on the margin continue the configuration...
+        if ( $top->{opening} ) {
+            return $eol if $chars =~ /\A([ \t]*)=[ \t]/ && _columns($1) == $top->{margin};
+            $top->{opening} = 0;
+        }
         my $dir = _directive( $chars, 1e9 );
         if (   $dir
             && $dir->{word} eq 'end'
@@ -215,6 +220,7 @@ sub _feed {
             margin   => $dir->{col},
             line     => $lineno,
             verbatim => $VERBATIM{$name},
+            opening  => 1,
             body     => '',
         };
     }

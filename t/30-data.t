@@ -129,4 +129,23 @@ prints( 'an indented directive after an indented line in a comment', "in-comment
 views( 'an indented user block name stays in the data', '7265616c0a202020203d466f6f206261720a',
     program( 'use Podlite;', '=begin pod', '=data real', '    =Foo bar', '', '=end pod', $VIEWS ) );
 
+# Continuation lines of =begin data carry configuration, not data
+
+views( 'continuation lines of =begin data are configuration', '41413d3d0a',
+    program( 'use Podlite;', q{=begin data :key<d> :filename<x.png> :mime-type('image/png')},
+        '= :access-time<2022-01-01T00:00:00Z> :modify-time<2022-01-02T10:00:00Z>', '= :encoding<base64>', 'AA==',
+        '=end data', $VIEWS ) );
+
+views( 'a value in braces continues on a continuation line', '410a',
+    program( 'use Podlite;', '=begin data :m{a=>1,', '= b=>2}', 'A', '=end data', $VIEWS ) );
+
+views( 'a continuation-like line after the body is data', '410a3d20780a',
+    program( 'use Podlite;', '=begin data', 'A', '= x', '=end data', $VIEWS ) );
+
+views( 'a continuation-like line at another margin is data', '20203d20780a',
+    program( 'use Podlite;', '=begin data', '  = x', '=end data', $VIEWS ) );
+
+views( 'a bare = is data', '3d0a3d203a63617074696f6e3c583e0a410a',
+    program( 'use Podlite;', '=begin data', '=', '= :caption<X>', 'A', '=end data', $VIEWS ) );
+
 done_testing();
