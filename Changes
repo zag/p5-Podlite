@@ -17,8 +17,9 @@ Revision history for Podlite
       longer part of the data
     - a Perl statement continued by a line such as "    =test + 1" loses
       that line to Podlite, as with other standard block names
-    - the LIMITATIONS entry on a package statement with a comment before
-      the name says where it applies
+    - LIMITATIONS: a package statement with a comment before the name is
+      found when it is current at the use Podlite line, and not found when
+      it comes later in the filtered code
     - documentation brought to specification 3.0, links to its
       versioned page and source
 
