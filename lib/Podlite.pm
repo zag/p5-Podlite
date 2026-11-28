@@ -531,9 +531,14 @@ a line.
 Inside Perl code the filter recognizes an indented directive only when its word
 is defined by the specification: the directives themselves (C<=begin>,
 C<=end>, C<=for>, C<=config>, C<=set>, C<=alias>, C<=include>, C<=boundary>),
-the standard block names such as C<=head2>, C<=item> or C<=code>, and the
-semantic block names such as C<=SYNOPSIS>. An indented line such as C<=Foo>
-stays Perl.
+the standard block names such as C<=head2>, C<=item>, C<=code> or the test
+blocks C<=test>, C<=fixture>, C<=assert> and C<=resource>, and the semantic
+block names such as C<=SYNOPSIS>. An indented line such as C<=Foo> stays Perl.
+
+An indented directive sets the virtual margin of its block: the column of its
+C<=> is the first column of the block's contents until the block ends, and then
+the margin of the enclosing block applies again. A line that starts left of the
+margin is read as if it started at the margin.
 
 A block name is followed by one or more whitespace characters or by the end of
 the line. A line such as C<=head1(x)> or C<< =Foo::Bar->new >> is not Podlite
@@ -646,14 +651,16 @@ or:
 
 Besides C<=begin>, C<=end> and C<=for>, the specification defines directives
 that are not blocks. Each takes the rest of its line and any following lines
-that start with C<=> and whitespace.
+that start with C<=> and whitespace. A value in parentheses or braces may go on
+over such lines; a value in angle brackets or quotation marks ends with its
+line.
 
 C<=config> sets attributes for every block of a type:
 
     =config head2 :numbered
 
 C<=set> sets attributes for the next block only. Its values may span several
-lines and contain markup codes:
+lines. Markup codes in a string value are read only when C<=set> assigns it:
 
     =set :caption('Product comparison') :id<table-1>
     =begin table
@@ -665,11 +672,14 @@ C<=alias> defines a macro used with AE<lt>E<gt>:
 
     =alias PROGNAME Podlite
 
-C<=include> inserts content from other sources. Since 2.0 it is a directive:
+C<=include> brings in blocks from other sources, which take its place. It is a
+directive, not a block, and the C<=config>, C<=alias> and C<=set> directives of
+the source act within their own scopes:
 
     =include file:./includes/chapter01.podlite
 
-C<=boundary> marks a transition between major sections, such as chapters:
+C<=boundary> marks a transition between major sections, such as chapters. Of
+the standard options it accepts only C<:caption>:
 
     =boundary :caption<Part Two>
 

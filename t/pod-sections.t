@@ -37,7 +37,8 @@ covers( 'DESCRIPTION', 'no Podlite;', '__END__', 'main::DATA', '=data-table', 'c
     'continue the configuration' );
 
 covers( 'General syntactic structure', 'first non-blank character', 'indented directive', 'whitespace',
-    '=set', '=include', '=boundary' );
+    '=set', '=include', '=boundary', 'C<=fixture>', 'virtual margin', 'starts left of', 'parentheses or braces',
+    'assigns it', 'own scopes', 'only C<:caption>' );
 
 covers( 'Standard configuration options', 'hidden until the reader opens it', 'lower-level content', ':masked',
     'GE<lt>E<gt>' );
