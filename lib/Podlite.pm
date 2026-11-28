@@ -511,8 +511,10 @@ These variables and the filehandle belong to the package that uses the module
 and to every package declared in the filtered code. In the program itself they
 also appear in C<main>. A module that uses Podlite keeps its data in its own
 packages and does not touch the program's C<main::DATA>. A C<=data> block inside
-a verbatim block, such as a code example, is not collected. A C<=data-table>
-block is not collected either.
+a verbatim block, such as a code example or the body of a C<=fixture>,
+C<=assert> or C<=resource> in a test, is not collected. A C<=data-table> block
+is not collected either. Lines that continue the configuration of a
+C<=begin data> line are configuration, not data.
 
 Markup that cannot be parsed is a compile-time error naming the file and the
 line: an unclosed C<=begin>, an C<=end> without its C<=begin> or closing another

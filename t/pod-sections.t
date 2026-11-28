@@ -33,7 +33,8 @@ sub covers {
 }
 
 covers( 'SYNOPSIS',    '=begin data', '<DATA>' );
-covers( 'DESCRIPTION', 'no Podlite;', '__END__', 'main::DATA', '=data-table', 'compile-time error' );
+covers( 'DESCRIPTION', 'no Podlite;', '__END__', 'main::DATA', '=data-table', 'compile-time error', 'C<=fixture>',
+    'continue the configuration' );
 
 covers( 'General syntactic structure', 'first non-blank character', 'indented directive', 'whitespace',
     '=set', '=include', '=boundary' );
