@@ -126,6 +126,10 @@ fails( 'stray closer', "Podlite: =end nested without =begin at - line 2\n",
     'use Podlite;', '=end nested', 'print "alive\n";' );
 fails( 'mismatched closer', "Podlite: =end code at - line 4 does not close =begin nested at line 2\n",
     'use Podlite;', '=begin nested', 'body', '=end code', 'print "alive\n";' );
+fails( 'a closer after an indented line is a directive',
+    "Podlite: =end code at - line 4 does not close =begin pod at line 2\n",
+    'use Podlite;', '=begin pod', '    my $example = <<q(END_PERL);', '    =end code', '    END_PERL', '=end pod',
+    'print "alive\n";' );
 fails( 'two unclosed blocks',
     "Podlite: unclosed =begin nested at - line 3\nPodlite: unclosed =begin pod at - line 2\n",
     'use Podlite;', '=begin pod', '=begin nested', 'body', '', 'print "alive\n";' );

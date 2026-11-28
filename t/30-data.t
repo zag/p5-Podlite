@@ -68,9 +68,7 @@ views( 'the last data block keeps its trailing bytes', '41204220200a',
 prints( 'data directly inside a comment is data', "hidden\n",
     'use Podlite;', '=begin comment', '=data hidden', '', '=end comment', 'print while <DATA>;' );
 
-prints( 'an indented code run inside pod hides its lines', "real\n",
-    'use Podlite;', '=begin pod', '    my $sample;', '    =data example', '', '=end pod', '=data real', '',
-    'print while <DATA>;' );
+
 
 views( 'three forms in source order', '410a420a430a',
     program( 'use Podlite;', '=begin data', 'A', '=end data', '=for data', 'B', '', '=data C', '', $VIEWS ) );
@@ -115,5 +113,20 @@ prints( 'an indented abbreviated fixture ends at the next directive', "real\n",
 
 prints( 'data in a test outside a fixture is data', "kept\n",
     'use Podlite;', '=begin test', '=data kept', '', '=end test', 'print join("|", @DATA);' );
+
+# Specification 3.0: a directive ends an implicit code block
+
+prints( 'an indented directive ends an indented code run inside pod', "example\n|real\n",
+    'use Podlite;', '=begin pod', '    my $sample;', '    =data example', '', '=end pod', '=data real', '',
+    'print join("|", @DATA);' );
+
+prints( 'an indented directive after an indented line in a para', "in-para\n",
+    'use Podlite;', '=begin para', '    sample', '    =data in-para', '', '=end para', 'print join("|", @DATA);' );
+
+prints( 'an indented directive after an indented line in a comment', "in-comment\n",
+    'use Podlite;', '=begin comment', '    sample', '    =data in-comment', '', '=end comment', 'print join("|", @DATA);' );
+
+views( 'an indented user block name stays in the data', '7265616c0a202020203d466f6f206261720a',
+    program( 'use Podlite;', '=begin pod', '=data real', '    =Foo bar', '', '=end pod', $VIEWS ) );
 
 done_testing();

@@ -177,13 +177,6 @@ sub _feed {
             _end_para($scan);
             return $eol;
         }
-        if ( $para->{kind} eq 'code' ) {
-            my ($space) = $chars =~ /\A([ \t]*)/;
-            return $eol if _columns($space) > $margin;
-            $scan->{para} = undef;
-            $scan->{line}--;
-            return _feed( $scan, $line );
-        }
         if (   ( $para->{kind} eq 'config' || $para->{opening} )
             && $chars =~ /\A([ \t]*)=(?:\h|\z)/
             && _columns($1) == $para->{col} )
@@ -206,10 +199,11 @@ sub _feed {
     return $top ? $eol : $line if $blank;
 
     my $dir = _directive( $chars, $margin );
+
+    # Text and implicit code alike end at a blank line or a directive...
     if ( !$dir ) {
         return $line unless $top;
-        my ($space) = $chars =~ /\A([ \t]*)/;
-        $scan->{para} = { kind => _columns($space) > $margin ? 'code' : 'text' };
+        $scan->{para} = { kind => 'text' };
         return $eol;
     }
 
