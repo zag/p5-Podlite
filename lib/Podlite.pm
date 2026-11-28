@@ -686,7 +686,16 @@ the standard options it accepts only C<:caption>:
 =head2 Standard configuration options
 
 Podlite predefines a small number of standard configuration options that can
-be applied uniformly to built-in block types. These include:
+be applied uniformly to built-in block types.
+
+How a value is written decides its type. A value in angle brackets that holds
+whitespace is a list, so C<< :key<a b> >> has two words, while
+C<< :key<a,b> >> is the one string C<a,b>. Quotation marks make one string, as in
+C<:caption('Two words')>. A boolean is C<:key> or C<:!key>, also written
+C<:key(True)> or C<:key(False)>. An empty string is C<:key('')>, and
+C<< :key<> >> is an empty list.
+
+The standard options include:
 
 =head3 :caption
 
@@ -769,6 +778,9 @@ Specifies programming language for code blocks (for syntax highlighting).
 
 Common values: C<cpp>, C<css>, C<html>, C<java>, C<javascript>, C<python>,
 C<raku>, C<perl>
+
+Without C<:lang>, the language follows the extension or MIME type of the file
+in which the block is written.
 
 =head3 :allow
 
