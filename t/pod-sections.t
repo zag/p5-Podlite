@@ -49,7 +49,11 @@ covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block', '
 covers( 'Markup codes', 'GE<lt>E<gt>', 'WE<lt>E<gt>', 'AE<lt>E<gt>', ':download', ':new :title',
     'in which it is written', 'YE<lt>E<gt> are reserved' );
 
-covers( 'Version 2.0 Features', '=boundary', '=set', '=data-table', 'header=present', 'directive', 'Introduced in 1.0' );
+covers( 'Version 3.0 Features', '=boundary', '=set', '=data-table', 'header=present', 'directive', 'Introduced in 1.0',
+    'Introduced in 2.0', 'Selector predicates', 'Universal pattern', 'Internal addresses', 'C<:absent>',
+    'Tests of the specification', 'scope of C<=alias>', 'defaults to C<present>' );
+is( scalar( () = $pod =~ /^=head2 Version 3\.0 Features$/mg ), 1, 'one Version 3.0 Features heading' );
+ok( $pod !~ /^=head2 Version 2\.0 Features$/m, 'no Version 2.0 Features heading' );
 
 covers( 'EXAMPLES', '=set', 'data-table :src', 'header=present' );
 

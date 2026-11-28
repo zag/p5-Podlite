@@ -911,9 +911,37 @@ A relative link resolves against the file in which it is written, not the
 document that includes it. QE<lt>E<gt> and YE<lt>E<gt> are reserved and are not
 written in documents.
 
-=head2 Version 2.0 Features
+=head2 Version 3.0 Features
 
-Specification 2.0 adds:
+Specification 3.0 adds:
+
+=over
+
+=item B<Selector predicates> - Conditions on attributes, as in C<< para[ :id<x> ] >> and C<< *[ :!?draft ] >>, membership with C<< ~<> >>, and operations in parentheses such as C<in>
+
+=item B<Universal pattern> - C<*> selects blocks of any name
+
+=item B<Internal addresses> - In selectors and links; a column of a C<data:> source is addressed by its heading
+
+=item B<Test blocks> - C<=test> with C<=fixture>, C<=assert> (also with C<:absent>) and C<=resource>
+
+=item B<Groups> - A C<=pod> block nested in another groups its blocks
+
+=item B<Tests of the specification> - Files under C<t/>, placed beside the rules they check
+
+=back
+
+Specification 3.0 also changes how attribute values are read and which
+configuration takes precedence, the scope of C<=alias>, the default language of
+a code block, relative paths in sources, pictures and links, and the virtual
+margin, which now ends with its block. An C<=include> of a whole source brings
+its blocks, a C<=picture> takes its source from C<:src> and reads its content as
+the caption, and the C<header> parameter of CSV and TSV defaults to C<present>.
+Rules that change how existing documents are read concern C<=config> across
+C<=include>, C<=boundary>, markup in string values, tables, CSV and TSV, and the
+source of a picture.
+
+=head3 Introduced in 2.0
 
 =over
 
