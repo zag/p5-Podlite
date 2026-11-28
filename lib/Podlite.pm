@@ -933,10 +933,14 @@ Specification 3.0 adds:
 
 Specification 3.0 also changes how attribute values are read and which
 configuration takes precedence, the scope of C<=alias>, the default language of
-a code block, relative paths in sources, pictures and links, and the virtual
-margin, which now ends with its block. An C<=include> of a whole source brings
-its blocks, a C<=picture> takes its source from C<:src> and reads its content as
-the caption, and the C<header> parameter of CSV and TSV defaults to C<present>.
+a code block, relative paths in sources, pictures and links, the syntax of blocks
+and markup codes, and the virtual margin, which now ends with its block. An
+C<=include> of a whole source brings its blocks, a C<=picture> takes its source
+from C<:src> and reads its content as the caption, C<:mime-type> on a
+C<=data-table> may override the format of a C<data:> source, and the C<header>
+parameter of CSV and TSV defaults to C<present>. It also changes how documents
+are named for C<doc:> links, the summary row of ME<lt>E<gt>, and how tests and
+their fixtures run; the notification examples use C<:notice>, corrected in 2.0.1.
 Rules that change how existing documents are read concern C<=config> across
 C<=include>, C<=boundary>, markup in string values, tables, CSV and TSV, and the
 source of a picture.

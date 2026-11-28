@@ -51,7 +51,9 @@ covers( 'Markup codes', 'GE<lt>E<gt>', 'WE<lt>E<gt>', 'AE<lt>E<gt>', ':download'
 
 covers( 'Version 3.0 Features', '=boundary', '=set', '=data-table', 'header=present', 'directive', 'Introduced in 1.0',
     'Introduced in 2.0', 'Selector predicates', 'Universal pattern', 'Internal addresses', 'C<:absent>',
-    'Tests of the specification', 'scope of C<=alias>', 'defaults to C<present>' );
+    'Tests of the specification', 'scope of C<=alias>', 'defaults to C<present>', 'syntax of blocks',
+    'C<doc:> links', 'summary row of ME<lt>E<gt>', 'tests and', 'C<:notice>, corrected in 2.0.1',
+    'override the format of a C<data:> source' );
 is( scalar( () = $pod =~ /^=head2 Version 3\.0 Features$/mg ), 1, 'one Version 3.0 Features heading' );
 ok( $pod !~ /^=head2 Version 2\.0 Features$/m, 'no Version 2.0 Features heading' );
 
