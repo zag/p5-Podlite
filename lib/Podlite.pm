@@ -1,6 +1,6 @@
 package Podlite;
 
-our $VERSION = '2.00';
+our $VERSION = '3.00';
 use warnings;
 use strict;
 
