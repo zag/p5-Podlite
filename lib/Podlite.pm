@@ -385,8 +385,8 @@ Podlite - Use Podlite markup language in Perl programs
 
 =head1 VERSION
 
-This document describes Podlite version 2.00, which follows the Podlite
-specification 2.0
+This document describes Podlite version 3.00, which follows the Podlite
+specification 3.0
 
 =head1 SYNOPSIS
 
@@ -1174,9 +1174,10 @@ C<@DATA>, and the global C<*DATA> filehandle, rather than in a special
 C<$?DATA> object. They are accessible from the package that uses the module,
 from C<main> in the program itself, and from every package declared with
 C<package NAME> in the filtered code. The filter does not find packages declared
-before C<use Podlite> unless one is current at that line, nor a C<package>
-statement with a comment between C<package> and the name. A C<package> statement inside a Perl string
-is found.
+before C<use Podlite> unless one is current at that line; that one gets the
+data even with a comment between C<package> and its name. In the filtered code
+after C<use Podlite>, a C<package> statement with a comment between C<package>
+and the name is not found. A C<package> statement inside a Perl string is found.
 
 =item *
 
@@ -1208,7 +1209,16 @@ of its own POD and skips everything up to C<=cut> or the end of the file.
 
 With indentation, an abbreviated block with a user-defined name is not
 recognized, and neither is an upper-case name outside the semantic block list.
-Without indentation both are recognized.
+Without indentation both are recognized. An indented line that starts with a
+standard block name is markup even when it continues a Perl statement, as in
+C<    =test + 1>.
+
+=item *
+
+The filter does not run or check test blocks. It only skips the bodies of
+C<=fixture>, C<=assert> and C<=resource>. A line C<=end fixture> on the block's
+own margin closes the block even inside its body, so a fixture that shows
+another fixture indents it.
 
 =item *
 
@@ -1232,9 +1242,9 @@ Please report any bugs  L<https://github.com/zag/p5-Podlite/issues>
 
 =over
 
-=item L<Podlite Specification 2.0|https://podlite.org/v2.0/specification> - Official specification in HTML
+=item L<Podlite Specification 3.0|https://podlite.org/v3.0/specification> - Official specification in HTML
 
-=item L<Podlite Specification 2.0 Source|https://github.com/podlite/podlite-specs/blob/v2.0.1/Specification.pod6> - Specification source code
+=item L<Podlite Specification 3.0 Source|https://github.com/podlite/podlite-specs/blob/v3.0/Specification.pod6> - Specification source code
 
 =item L<Podlite Implementation|https://github.com/podlite/podlite> - Main Podlite implementation
 

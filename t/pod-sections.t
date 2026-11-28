@@ -84,20 +84,22 @@ covers( 'EXAMPLES', '=set', 'data-table :src', 'header=present', '=begin fixture
     is( $seen{$_}, 1, "example found once: $_" ) for sort keys %prints;
 }
 
-covers( 'VERSION',      '2.00', 'specification 2.0' );
+covers( 'VERSION',      '3.00', 'specification 3.0' );
 covers( 'DIAGNOSTICS',  'unclosed =begin', 'without =begin', 'does not close', 'malformed =' );
 covers( 'DEPENDENCIES', 'Filter::Util::Call', '5.10.1' );
-covers( 'LIMITATIONS',  'package C<main>', 'heredoc', 'C<:key>', 'C<=cut>' );
-covers( 'SEE ALSO',     'https://podlite.org/v2.0/specification', '/blob/v2.0.1/Specification.pod6' );
+covers( 'LIMITATIONS',  'package C<main>', 'heredoc', 'C<:key>', 'C<=cut>', 'In the filtered code',
+    'C<    =test + 1>', 'does not run or check test blocks', 'indents it' );
+covers( 'SEE ALSO',     'https://podlite.org/v3.0/specification', '/blob/v3.0/Specification.pod6' );
 
-# Both kinds of specification links point at version 2.0 in every published text...
+# Both kinds of specification links point at version 3.0 in every published text...
 for my $name ( 'lib/Podlite.pm', 'README', 'README.md' ) {
     my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, split m{/}, $name );
     open my $in, '<', $path or die "Cannot read $path: $!";
     my $text = do { local $/; <$in> };
     close $in;
-    ok( $text =~ m{podlite\.org/v2\.0/specification}, "$name links the 2.0 page" );
-    ok( $text =~ m{podlite-specs/blob/v2\.0\.1/}, "$name links the 2.0.1 source" );
+    ok( $text =~ m{podlite\.org/v3\.0/specification}, "$name links the 3.0 page" );
+    ok( $text =~ m{podlite-specs/blob/v3\.0/}, "$name links the 3.0 source" );
+    ok( $text !~ m{podlite\.org/v2\.0/|podlite-specs/blob/v2\.}, "$name has no 2.0 link" );
     ok( $text !~ m{podlite\.org/specification}, "$name has no unversioned page link" );
     ok( $text !~ m{Filter::Simple|Makefile\.PL}, "$name names neither Filter::Simple nor Makefile.PL" );
 }
