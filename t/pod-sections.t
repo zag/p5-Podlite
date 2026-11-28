@@ -43,7 +43,8 @@ covers( 'General syntactic structure', 'first non-blank character', 'indented di
 covers( 'Standard configuration options', 'hidden until the reader opens it', 'lower-level content', ':masked',
     'GE<lt>E<gt>', 'C<< :key<a,b> >>', 'C<:key(True)>', "C<:key('')>", 'in which the block is written' );
 
-covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block' );
+covers( 'Block types', '=data-table', ':src', 'recovery', 'no longer a block', 'C<=resource>', 'its caption',
+    'Groups', 'next directive, indented or not', 'is C<present> when it is', 'overrides it' );
 
 covers( 'Markup codes', 'GE<lt>E<gt>', 'WE<lt>E<gt>', 'AE<lt>E<gt>', ':download', ':new :title' );
 

@@ -816,11 +816,11 @@ Podlite supports many block types including:
 
 =item Data blocks (C<=data>) - Binary or text data sections
 
-=item Data tables (C<=data-table>) - CSV and TSV data rendered as a table, from the block body, a file (C<:src>) or a C<=data> block, with C<:columns> and C<:rename> to pick and rename columns
+=item Data tables (C<=data-table>) - CSV and TSV data rendered as a table, from the block body, a file (C<:src>) or a C<=data> block, with C<:columns> and C<:rename> to pick and rename columns; with a C<data:> source the format comes from that block unless C<:mime-type> on C<=data-table> overrides it
 
 =item Table of contents (C<=toc>) - Auto-generated TOC
 
-=item Pictures (C<=picture>) - Image insertion
+=item Pictures (C<=picture>) - Image insertion; the source is given in C<:src>, and the content of the block is its caption
 
 =item Formulas (C<=formula>) - Mathematical formulas
 
@@ -830,10 +830,22 @@ Podlite supports many block types including:
 
 =item Semantic blocks (C<=SYNOPSIS>, C<=AUTHOR>, etc.) - Uppercase names
 
+=item Test blocks (C<=test>, holding C<=fixture>, C<=assert> and C<=resource>) - Statements that must hold of a piece of source; the body of a C<=fixture> is a document of its own
+
+=item Groups (a C<=pod> block inside another) - Blocks grouped under their own margin and scope, with no formatting added
+
 =back
 
 C<=include> is no longer a block: since 2.0 it is a directive (see
 L</Directives>).
+
+Indented text inside C<=pod>, C<=nested>, delimited C<=item> and C<=defn>, and
+semantic blocks is an implicit code block. It ends at a blank line or at the
+next directive, indented or not. In the paragraph and abbreviated forms of
+C<=item> and C<=defn>, indented text is ordinary text.
+
+The C<header> parameter of a CSV or TSV C<:mime-type> is C<present> when it is
+omitted, so the first row names the columns unless C<header=absent> is written.
 
 =head2 Markup codes
 
