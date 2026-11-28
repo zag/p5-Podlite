@@ -55,20 +55,33 @@ covers( 'Version 3.0 Features', '=boundary', '=set', '=data-table', 'header=pres
 is( scalar( () = $pod =~ /^=head2 Version 3\.0 Features$/mg ), 1, 'one Version 3.0 Features heading' );
 ok( $pod !~ /^=head2 Version 2\.0 Features$/m, 'no Version 2.0 Features heading' );
 
-covers( 'EXAMPLES', '=set', 'data-table :src', 'header=present' );
+covers( 'EXAMPLES', '=set', 'data-table :src', 'header=present', '=begin fixture', '=data sample' );
 
-# Every example runs through the filter...
+# Every example runs through the filter and prints exactly what it should...
 {
+    my %prints = (
+        'Basic Documentation' => '',
+        'Task List'           => '',
+        'Table with Caption'  => '',
+        'Notification Block'  => '',
+        'Markdown Block'      => "Config: My Project v1.0\n",
+        'Embedded Data'       => "rows: 1\n",
+        'Test Block'          => "real\n",
+    );
     my $examples = section('EXAMPLES');
     my @parts = split /^=head2 (.*)\n/m, $examples;
     shift @parts;
+    my %seen;
     while ( my ( $title, $body ) = splice @parts, 0, 2 ) {
+        $seen{$title}++;
         my $code = join '', grep { /^    / || /^\s*$/ } split /^/, $body;
         $code =~ s/^    //mg;
         $code = "use Podlite;\n$code" unless $code =~ /^use Podlite;/m;
         my $run = run_perl($code);
         ok( $run->{exit} == 0 && $run->{stderr} eq '', "example runs: $title" ) or diag( $run->{stderr} );
+        is( $run->{stdout}, $prints{$title}, "example prints: $title" );
     }
+    is( $seen{$_}, 1, "example found once: $_" ) for sort keys %prints;
 }
 
 covers( 'VERSION',      '2.00', 'specification 2.0' );

@@ -1091,6 +1091,26 @@ None. You C<use> the module and it takes care of everything.
     my ($header, @rows) = <DATA>;
     print "rows: ", scalar(@rows), "\n";
 
+=head2 Test Block
+
+The body of a C<=fixture> is a document of its own, so its C<=data> block does not
+reach the program:
+
+    use Podlite;
+
+    =begin test :id<heading-level>
+    =begin fixture
+    =head2 Overview
+    =data sample
+    =end fixture
+    =for assert :caption('a second-level heading')
+    head2
+    =end test
+
+    =data real
+
+    print while <DATA>;
+
 =head1 DIAGNOSTICS
 
 =over
