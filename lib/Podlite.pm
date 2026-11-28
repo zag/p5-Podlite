@@ -26,7 +26,7 @@ my $MARKER = qr{ \A [ \t]* (?: __(?:DATA|END)__ | no [ \t]+ Podlite [ \t]* ; ) [
 my %DIRECTIVE = map { $_ => 1 } qw( config set alias include boundary );
 
 my %VERBATIM = map { $_ => 1 }
-    qw( code input output formula markdown data data-table picture toc );
+    qw( code input output formula markdown data data-table picture toc fixture assert resource );
 
 # Only words of the specification may start an indented directive...
 
@@ -39,7 +39,7 @@ my @SEMANTIC = qw(
 my %INDENTED = map { $_ => 1 } (
     qw( begin config set end for alias include boundary
         pod para code input output comment defn nested table row cell
-        data data-table toc picture formula markdown item ),
+        data data-table toc picture formula markdown item test fixture assert resource ),
     @SEMANTIC,
     map { _plurals($_) } @SEMANTIC,
 );

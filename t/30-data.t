@@ -104,4 +104,16 @@ prints( 'BEGIN sees data declared below', "early=later\n",
 prints( 'a native data section owns the handle', "[native\n]embedded\n",
     'use Podlite;', '=data embedded', '', 'print "[", scalar(<DATA>), "]$DATA";', '__DATA__', 'native' );
 
+# Test blocks of specification 3.0
+
+prints( 'data in a fixture body is not data', "real\n",
+    'use Podlite;', '=begin test', '=begin fixture', '=data inside-fixture', '=end fixture', '=end test', '=data real',
+    '', 'print join("|", @DATA);' );
+
+prints( 'an indented abbreviated fixture ends at the next directive', "real\n",
+    'use Podlite;', '=begin pod', '    =fixture', '    =data real', '', '=end pod', 'print join("|", @DATA);' );
+
+prints( 'data in a test outside a fixture is data', "kept\n",
+    'use Podlite;', '=begin test', '=data kept', '', '=end test', 'print join("|", @DATA);' );
+
 done_testing();

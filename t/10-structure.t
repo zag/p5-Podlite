@@ -182,4 +182,41 @@ for my $shape (
     cmp_ok( $work, '<=', 6 * $n + 64, "work stays within budget: $name" );
 }
 
+# Test blocks of specification 3.0: bodies of =fixture, =assert and =resource are not markup
+
+prints( 'an unclosed block in a fixture body is content', "alive\n",
+    'use Podlite;', '=begin test :id<y>', '=begin fixture', '=begin pod', '=head1 unclosed', '=end fixture',
+    '=for assert', 'head1', '=end test', 'print "alive\n";' );
+
+prints( 'a foreign closer in a resource body is content', "alive\n",
+    'use Podlite;', '=begin test :id<r>', '=begin resource :name<part.podlite>', '=end test', '=end resource',
+    '=end test', 'print "alive\n";' );
+
+prints( 'an opener in an assertion body is content', "alive\n",
+    'use Podlite;', '=begin test', '=begin assert', '=begin x', 'head1', '=end assert', '=end test', 'print "alive\n";' );
+
+prints( 'a closing line at another margin stays in the fixture', "alive\n",
+    'use Podlite;', '=begin test', '    =begin fixture', '=end fixture', '    =end fixture', '=assert test', '=end test',
+    'print "alive\n";' );
+
+prints( 'an indented assertion is a block', "alive\n", 'use Podlite;', 'my $v = 1;', '    =assert head1', '',
+    'print "alive\n";' );
+
+prints( 'an indented test is a block', "alive\n", 'use Podlite;', 'my $v = 1;', '    =test', '', 'print "alive\n";' );
+
+prints( 'an indented test name continuing a Perl statement is markup', "v=undef\n",
+    'use Podlite;', 'sub test () { 17 }', 'my $v', '    =test + 1', '', '; print "v=", $v // "undef", "\n";' );
+
+prints( 'a marker in a fixture body is content', "after\nnative\n",
+    'use Podlite;', '=begin fixture', '__END__', '=end fixture', 'print "after\n";', 'print scalar(<DATA>);', '__DATA__',
+    'native' );
+
+prints( 'a marker ends a paragraph fixture', '', 'use Podlite;', '=for fixture', '__END__', '', 'print "alive\n";' );
+
+prints( 'a marker inside a test is content of the fixture paragraph', "alive\n",
+    'use Podlite;', '=begin test', '=for fixture', '__END__', '', '=end test', 'print "alive\n";' );
+
+prints( 'a paragraph fixture ends at a blank line', "alive\n",
+    'use Podlite;', '=for fixture', '=head1 body', '', 'print "alive\n";' );
+
 done_testing();
